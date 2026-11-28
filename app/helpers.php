@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Digits;
+use App\Support\Seo;
 
 if (! function_exists('n')) {
     /** Localised digits (Persian numerals in Dari/Pashto). */
@@ -58,5 +59,18 @@ if (! function_exists('duration')) {
         }
 
         return $m === 0 ? __('app.time.h', ['n' => n($h)]) : __('app.time.hm', ['h' => n($h), 'm' => n($m)]);
+    }
+}
+
+if (! function_exists('seo')) {
+    /** The current page's search/sharing details (see App\Support\Seo). One per request. */
+    function seo(): Seo
+    {
+        $request = request();
+        if (! $request->attributes->has('zirak.seo')) {
+            $request->attributes->set('zirak.seo', new Seo);
+        }
+
+        return $request->attributes->get('zirak.seo');
     }
 }

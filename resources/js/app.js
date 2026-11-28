@@ -339,3 +339,23 @@ Alpine.start();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
+
+
+// Faster page changes: fetch a page when the pointer rests on its link (skipped on data saver and slow links).
+(() => {
+    const c = navigator.connection;
+    if ((c && (c.saveData || /2g/.test(c.effectiveType || ''))) || document.documentElement.dataset.saver === '1') return;
+    const seen = new Set();
+    const warm = (event) => {
+        const a = event.target.closest?.('a[href]');
+        if (!a || a.target || a.origin !== location.origin || a.hash && a.pathname === location.pathname) return;
+        if (/^\/(logout|payments|admin|teach)/.test(a.pathname) || seen.has(a.href) || seen.size > 12) return;
+        seen.add(a.href);
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = a.href;
+        document.head.appendChild(link);
+    };
+    document.addEventListener('mouseover', warm, { passive: true });
+    document.addEventListener('touchstart', warm, { passive: true });
+})();

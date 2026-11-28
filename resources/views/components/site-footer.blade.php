@@ -1,6 +1,6 @@
 {{-- Public footer: about + Telegram, the AI levels, learning links, Zirak links, languages; payments and legal line. --}}
 @php
-    $footerLevels = \App\Models\AiLevel::active()->get();
+    $footerLevels = \App\Models\AiLevel::forMenu();
     $telegram = config('services.telegram.bot_username') ? 'https://t.me/'.config('services.telegram.bot_username') : null;
 @endphp
 <footer class="no-print bg-brand-900 text-sm text-[#C9C3DC]">

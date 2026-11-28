@@ -161,3 +161,12 @@ jobs:
             echo "::warning::$D_SITE does not show the Zirak app yet (HTTP $CODE). Point the domain's document root to the app's public folder (printed above)."
             head -c 400 /tmp/home.html || true
           fi
+          # Speed report (from GitHub's servers, so real phones in Afghanistan will be slower).
+          for P in / /courses /levels /verify /login /admin/login; do
+            curl -s -o /tmp/page.html --compressed --max-time 30 -w "$P: HTTP %{http_code}, first byte %{time_starttransfer}s, done %{time_total}s, %{size_download} bytes sent\n" "$D_SITE$P" || true
+          done
+          CSS=$(grep -oE '/build/assets/theme-[A-Za-z0-9_-]+\.css' /tmp/page.html | head -1)
+          if [ -n "$CSS" ]; then
+            curl -s -o /dev/null -D /tmp/h.txt -H 'Accept-Encoding: br, gzip' -w "panel stylesheet: %{size_download} bytes sent\n" "$D_SITE$CSS" || true
+            grep -iE '^(content-encoding|cache-control):' /tmp/h.txt || echo "::warning::The panel stylesheet is sent without compression or caching headers."
+          fi

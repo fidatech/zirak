@@ -16,6 +16,24 @@ class PlanController extends Controller
         abort_unless($plans->enabled(), 404);
         $published = Course::published();
 
+        $price = (int) config('zirak.subscription.price_afn');
+        $days = (int) config('zirak.subscription.days');
+        seo()->index()->title(__('app.seo.plans_title').sep().__('app.brand'))
+            ->describe(__('app.seo.plans_desc', ['price' => afn($price), 'days' => n($days)]))
+            ->breadcrumbs([[__('app.brand'), route('home')], [__('app.plan.name'), route('plans')]])
+            ->schema([
+                '@type' => 'Product', 'name' => 'Zirak Plus', 'description' => __('app.seo.plans_desc', ['price' => afn($price), 'days' => n($days)]),
+                'brand' => ['@type' => 'Brand', 'name' => 'Zirak'],
+                'offers' => ['@type' => 'Offer', 'price' => $price, 'priceCurrency' => 'AFN', 'availability' => 'https://schema.org/InStock', 'url' => route('plans')],
+            ])
+            ->schema([
+                '@type' => 'FAQPage',
+                'mainEntity' => array_map(fn ($q) => [
+                    '@type' => 'Question', 'name' => __('app.plan.faq'.$q.'_q'),
+                    'acceptedAnswer' => ['@type' => 'Answer', 'text' => __('app.plan.faq'.$q.'_a', ['days' => n($days)])],
+                ], [1, 2, 3]),
+            ]);
+
         return view('plans.show', [
             'price' => (int) config('zirak.subscription.price_afn'),
             'days' => (int) config('zirak.subscription.days'),

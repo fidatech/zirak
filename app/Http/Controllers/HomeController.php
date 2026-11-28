@@ -8,6 +8,8 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Services\ProgressService;
+use App\Support\Faq;
+use App\Support\Seo;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -32,6 +34,24 @@ class HomeController extends Controller
             $firstCourse = $first?->course?->status === CourseStatus::Published ? $first->course : null;
             $firstLessons = $firstCourse ? $firstCourse->chapters->flatMap->lessons->take(8) : collect();
             $previewIds = $firstCourse ? $firstCourse->previewLessonIds() : [];
+
+            seo()->index()->title(__('app.seo.home_title'))->describe(__('app.seo.home_desc'))
+                ->schema(Seo::organization())
+                ->schema([
+                    '@type' => 'WebSite', '@id' => url('/').'#website', 'url' => url('/'), 'name' => 'Zirak', 'alternateName' => 'زیرک',
+                    'inLanguage' => ['fa-AF', 'ps', 'en'], 'publisher' => ['@id' => url('/').'#organization'],
+                    'potentialAction' => ['@type' => 'SearchAction', 'target' => route('catalog').'?q={search_term_string}', 'query-input' => 'required name=search_term_string'],
+                ])
+                ->schema(Faq::schema());
+            if ($levels->isNotEmpty()) {
+                seo()->schema([
+                    '@type' => 'ItemList', 'name' => __('app.levels.kicker'), 'numberOfItems' => $levels->count(),
+                    'itemListElement' => $levels->values()->map(fn (AiLevel $l, $i) => [
+                        '@type' => 'ListItem', 'position' => $i + 1, 'url' => $l->url(),
+                        'name' => __('app.levels.level_n', ['n' => $l->number]).': '.$l->text('title'), 'description' => $l->text('who'),
+                    ])->all(),
+                ]);
+            }
 
             return view('home.guest', compact('categories', 'featured', 'stats', 'levels', 'first', 'firstCourse', 'firstLessons', 'previewIds'));
         }

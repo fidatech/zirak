@@ -21,6 +21,18 @@ class LevelController extends Controller
             $recommended = $levels->firstWhere('number', self::FINDER[$from]) ?? $levels->last();
         }
 
+        seo()->index(! $request->has('from'))
+            ->title(__('app.seo.levels_title', ['max' => n(max(1, (int) $levels->max('number')))]).sep().__('app.brand'))
+            ->describe(__('app.seo.levels_desc'))
+            ->breadcrumbs([[__('app.brand'), route('home')], [__('app.levels.nav'), route('levels')]])
+            ->schema([
+                '@type' => 'ItemList', 'name' => __('app.levels.kicker'), 'numberOfItems' => $levels->count(),
+                'itemListElement' => $levels->values()->map(fn (AiLevel $l, $i) => [
+                    '@type' => 'ListItem', 'position' => $i + 1, 'url' => $l->url(),
+                    'name' => __('app.levels.level_n', ['n' => $l->number]).': '.$l->text('title'), 'description' => $l->text('who'),
+                ])->all(),
+            ]);
+
         return view('levels.index', compact('levels', 'recommended'));
     }
 }

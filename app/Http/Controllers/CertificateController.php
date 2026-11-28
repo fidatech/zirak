@@ -31,6 +31,9 @@ class CertificateController extends Controller
 
         $certificate = $code ? Certificate::with('course')->where('code', strtoupper($code))->first() : null;
 
+        seo()->index(! $code)->title(__('app.cert.v_title').sep().__('app.brand'))->describe(__('app.seo.verify_desc'))
+            ->breadcrumbs([[__('app.brand'), route('home')], [__('app.cert.v_title'), route('certificates.verify')]]);
+
         return view('certificates.verify', ['code' => $code, 'certificate' => $certificate]);
     }
 }

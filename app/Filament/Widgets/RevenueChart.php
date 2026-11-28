@@ -11,6 +11,9 @@ use Filament\Widgets\ChartWidget;
 
 class RevenueChart extends ChartWidget
 {
+    /** No automatic refresh: the default re-asks the server every 5 seconds. */
+    protected ?string $pollingInterval = null;
+
     protected static ?int $sort = 1;
 
     protected ?string $heading = 'Revenue and enrollments — last 30 days';

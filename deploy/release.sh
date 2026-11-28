@@ -74,6 +74,15 @@ if [ ! -f .env ]; then
 fi
 
 # ---------- 3. Database tables and caches ----------
+# Cache and sessions on disk: on shared hosting every database round-trip is slow, and these ran on every request.
+set_env() {
+    if grep -qE "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else printf '%s=%s\n' "$1" "$2" >> .env; fi
+}
+if ! grep -qE '^CACHE_STORE=file$' .env || ! grep -qE '^SESSION_DRIVER=file$' .env; then
+    set_env CACHE_STORE file
+    set_env SESSION_DRIVER file
+    echo "Cache and sessions now use files (faster than the database on this server)."
+fi
 grep -qE '^APP_KEY=.+' .env || "$PHP_BIN" artisan key:generate --force
 "$PHP_BIN" artisan down --retry=15 || true
 "$PHP_BIN" artisan migrate --force

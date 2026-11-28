@@ -48,6 +48,10 @@
 .btn-outline { background-color: #fff; color: #4B2A99; border: 1.5px solid #4B2A99; }
 .btn-outline:hover { background-color: #F5F3FB; }
 
+/* Keyboard users always see where they are. */
+:where(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid #FFC83D; outline-offset: 2px; border-radius: .4rem; }
+summary::-webkit-details-marker { display: none; }
+
 html { -webkit-tap-highlight-color: transparent; }
 body { line-height: 1.7; }
 

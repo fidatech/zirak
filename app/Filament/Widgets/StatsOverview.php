@@ -13,6 +13,9 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class StatsOverview extends StatsOverviewWidget
 {
+    /** No automatic refresh: the default re-asks the server every 5 seconds. */
+    protected ?string $pollingInterval = null;
+
     protected static ?int $sort = -1;
 
     private function trend(Stat $stat, ?int $change, string $suffix): Stat

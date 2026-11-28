@@ -10,6 +10,9 @@ use Filament\Widgets\ChartWidget;
 
 class EarningsChart extends ChartWidget
 {
+    /** No automatic refresh: the default re-asks the server every 5 seconds. */
+    protected ?string $pollingInterval = null;
+
     protected static ?int $sort = 1;
 
     protected ?string $maxHeight = '240px';
