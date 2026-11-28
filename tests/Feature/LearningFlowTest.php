@@ -75,12 +75,12 @@ class LearningFlowTest extends TestCase
         $this->get(route('home'))->assertOk();
 
         auth()->logout();
-        $this->get(route('certificates.verify', $certificate->code))->assertOk()->assertSee(__('app.cert.valid'))->assertSee('Maryam Ahmadi');
-        $this->get(route('certificates.verify', strtolower($certificate->code)))->assertOk()->assertSee(__('app.cert.valid'));
-        $this->get(route('certificates.verify', 'ZRK-00-NOPE'))->assertOk()->assertSee(__('app.cert.not_found'));
+        $this->get(route('certificates.verify', $certificate->code))->assertOk()->assertSee(__('app.cert.v_valid_badge'))->assertSee('Maryam Ahmadi');
+        $this->get(route('certificates.verify', strtolower($certificate->code)))->assertOk()->assertSee(__('app.cert.v_valid_badge'));
+        $this->get(route('certificates.verify', 'ZRK-00-NOPE'))->assertOk()->assertSee(__('app.cert.v_not_found_title'));
 
         $certificate->update(['status' => 'revoked']);
-        $this->get(route('certificates.verify', $certificate->code))->assertSee(__('app.cert.revoked'));
+        $this->get(route('certificates.verify', $certificate->code))->assertSee(__('app.cert.v_revoked_badge'))->assertDontSee(__('app.cert.v_valid_badge'));
     }
 
     public function test_paid_course_content_is_locked_until_bought(): void
