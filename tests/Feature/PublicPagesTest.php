@@ -51,4 +51,22 @@ class PublicPagesTest extends TestCase
         $this->assertFileExists(public_path('sw.js'));
         $this->assertFileExists(public_path('icons/icon-512.png'));
     }
+
+    public function test_verify_page_is_a_site_page_linked_from_the_footer_only(): void
+    {
+        foreach (['prs', 'ps', 'en'] as $lang) {
+            $html = $this->get('/verify?lang='.$lang)->assertOk()
+                ->assertSee(__('app.cert.v_title', [], $lang))
+                ->assertSee(__('app.cert.v_where_title', [], $lang))
+                ->getContent();
+            // Public site frame (site header and footer), not the student app frame.
+            $this->assertStringContainsString('id="site-menu"', $html);
+            $header = substr($html, 0, strpos($html, '</header>'));
+            $footer = substr($html, strpos($html, '<footer'));
+            $this->assertStringNotContainsString('>'.e(__('app.nav.verify', [], $lang)).'</a>', $header);
+            $this->assertStringContainsString('href="'.route('certificates.verify').'"', $footer);
+        }
+        // The code box sends visitors to /verify/CODE.
+        $this->get('/verify?code=%20zrk-26-abc123%20')->assertRedirect(route('certificates.verify', 'ZRK-26-ABC123'));
+    }
 }

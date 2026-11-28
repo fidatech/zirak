@@ -6,7 +6,6 @@
         [route('catalog'), __('app.home2.courses_menu')],
         config('zirak.subscription.enabled') ? [route('plans'), __('app.plan.nav')] : null,
         [auth()->check() ? route('teach.apply') : route('register', ['as' => 'teacher']), __('app.home2.teachers_menu')],
-        [route('certificates.verify'), __('app.nav.verify'), 'xl'],
     ]));
     $telegram = config('services.telegram.bot_username') ? 'https://t.me/'.config('services.telegram.bot_username') : null;
 @endphp
