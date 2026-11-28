@@ -1,12 +1,36 @@
 @props(['title' => null, 'bare' => false, 'landing' => false])
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() === 'prs' ? 'fa-AF' : app()->getLocale() }}" dir="{{ text_dir() }}">
+<html lang="{{ app()->getLocale() === 'prs' ? 'fa-AF' : app()->getLocale() }}" dir="{{ text_dir() }}" data-saver="{{ data_saver() ? 1 : 0 }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#4B2A99">
-    <title>{{ $title ? $title.sep() : '' }}{{ __('app.brand') }}</title>
+    <?php $seo = seo(); ?>
+    <title>{{ $seo->title ?? (($title ? $title.sep() : '').__('app.brand')) }}</title>
+    <meta name="description" content="{{ $seo->description ?? __('app.seo.default') }}">
+    @if ($seo->index)
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+        <link rel="canonical" href="{{ $seo->url() }}">
+        @foreach ($seo->alternates() as $hreflang => $href)
+            <link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}">
+        @endforeach
+    @else
+        <meta name="robots" content="noindex, follow">
+    @endif
+    <meta property="og:site_name" content="{{ __('app.brand') }}">
+    <meta property="og:type" content="{{ $seo->type }}">
+    <meta property="og:title" content="{{ $seo->title ?? ($title ?: __('app.brand')) }}">
+    <meta property="og:description" content="{{ $seo->description ?? __('app.seo.default') }}">
+    <meta property="og:url" content="{{ $seo->url() }}">
+    <meta property="og:image" content="{{ $seo->imageUrl() }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:locale" content="{{ ['prs' => 'fa_AF', 'ps' => 'ps_AF', 'en' => 'en_US'][app()->getLocale()] ?? 'fa_AF' }}">
+    <meta name="twitter:card" content="summary_large_image">
+    @foreach ($seo->schemas as $schema)
+        <script type="application/ld+json">{!! json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    @endforeach
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -25,7 +49,7 @@
     $isActive = fn (string $route) => request()->routeIs($route) || ($route === 'catalog' && request()->routeIs('catalog.*', 'courses.*', 'chapters.*'));
     $groups = $user
         ? [
-            'app.nav.group_learn' => [['home', 'home', 'nav.home'], ['catalog', 'grid', 'nav.courses'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates']],
+            'app.nav.group_learn' => [['home', 'home', 'nav.home'], ['levels', 'book', 'levels.nav'], ['catalog', 'grid', 'nav.courses'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates']],
             'app.nav.group_account' => array_values(array_filter([['profile', 'user', 'nav.profile'], config('zirak.subscription.enabled') ? ['plans', 'sparkle', 'plan.nav'] : null])),
         ]
         : ['app.nav.group_learn' => array_values(array_filter([['home', 'home', 'nav.home'], ['catalog', 'grid', 'nav.courses'], config('zirak.subscription.enabled') ? ['plans', 'sparkle', 'plan.nav'] : null, ['levels', 'chart', 'levels.nav'], ['login', 'user', 'nav.login']]))];
@@ -108,7 +132,7 @@
 </header>
 @endunless
 
-<main @class(['pb-24 lg:pb-10' => ! $landing, 'pb-16 lg:pb-0' => $landing, 'lg:ps-64' => ! $bare && ! $landing])>
+<main id="main" @class(['pb-24 lg:pb-10' => ! $landing, 'pb-16 lg:pb-0' => $landing, 'lg:ps-64' => ! $bare && ! $landing])>
     <div x-data="connection" x-show="! online" x-cloak role="status" class="flex items-center gap-2 bg-slate-800 px-4 py-2 text-sm text-white">
         <x-svg-icon name="cloud-off" :size="16" />{{ __('app.offline.bar') }}
     </div>

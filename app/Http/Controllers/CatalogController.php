@@ -68,6 +68,22 @@ class CatalogController extends Controller
             $chips[] = [$category->name(), route('catalog', array_filter($query, fn ($v) => $v !== null && $v !== '' && $v !== []))];
         }
 
+        $filtered = (bool) array_filter(array_diff_key($filters, ['sort' => 1]));
+        seo()->index(! $filtered)
+            ->title(($category ? __('app.seo.category_title', ['name' => $category->name()]) : __('app.seo.catalog_title')).sep().__('app.brand'))
+            ->describe($category ? __('app.seo.category_desc', ['name' => $category->name()]) : __('app.seo.catalog_desc'))
+            ->breadcrumbs(array_values(array_filter([
+                [__('app.brand'), route('home')], [__('app.catalog.courses_word'), route('catalog')],
+                $category ? [$category->name(), route('catalog.category', $category)] : null,
+            ])))
+            ->schema([
+                '@type' => 'ItemList', 'name' => $category?->name() ?? __('app.catalog.title'), 'numberOfItems' => $courses->total(),
+                'itemListElement' => collect($courses->items())->values()->map(fn (Course $c, $i) => [
+                    '@type' => 'ListItem', 'position' => $courses->firstItem() + $i, 'url' => route('courses.show', $c), 'name' => $c->title,
+                ])->all(),
+            ]);
+        seo()->keep = ['page'];
+
         return view('catalog.index', [
             'chips' => $chips,
             'planOn' => (bool) config('zirak.subscription.enabled'),

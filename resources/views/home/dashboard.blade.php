@@ -6,25 +6,24 @@
 
         {{-- Stat cards --}}
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-            <x-stat-card emoji="📚" tint="bg-brand-50" :label="__('app.dash.stat_lessons')" :value="n($stats['lessons_total'])"
+            <x-stat-card icon="book" tint="bg-brand-50" ink="text-brand-600" :label="__('app.dash.stat_lessons')" :value="n($stats['lessons_total'])"
                 :trend="$stats['lessons_trend']" :trend-text="__('app.dash.vs_week', ['n' => $trend($stats['lessons_trend'])])" />
-            <x-stat-card emoji="🎯" tint="bg-emerald-50" :label="__('app.dash.stat_accuracy')" :value="$stats['accuracy'] === null ? '—' : pct($stats['accuracy'])"
+            <x-stat-card icon="check" tint="bg-emerald-50" ink="text-emerald-700" :label="__('app.dash.stat_accuracy')" :value="$stats['accuracy'] === null ? '—' : pct($stats['accuracy'])"
                 :trend="$stats['accuracy_trend']" :trend-text="$stats['accuracy'] === null ? __('app.dash.no_practice') : ($stats['accuracy_trend'] === null ? null : __('app.dash.vs_week', ['n' => $trend($stats['accuracy_trend'])]))" />
-            <x-stat-card emoji="🔥" tint="bg-orange-50" :label="__('app.dash.stat_streak')" :value="n($streak)"
+            <x-stat-card icon="flame" tint="bg-orange-50" ink="text-orange-600" :label="__('app.dash.stat_streak')" :value="n($streak)"
                 :trend-text="__('app.dash.days_active', ['n' => n($stats['active_days'])])" />
-            <x-stat-card emoji="🏅" tint="bg-amber-50" :label="__('app.dash.stat_certs')" :value="n($stats['certificates'])"
+            <x-stat-card icon="award" tint="bg-accent-100" ink="text-amber-700" :label="__('app.dash.stat_certs')" :value="n($stats['certificates'])"
                 :trend-text="$stats['certificates'] ? null : __('app.dash.certs_hint')" />
         </div>
 
         <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div class="flex min-w-0 flex-col gap-5">
                 {{-- Welcome banner --}}
-                <section class="relative overflow-hidden rounded-2xl bg-brand-50 p-5 ring-1 ring-slate-100 shadow-soft">
+                <section class="relative overflow-hidden rounded-2xl border border-brand-100 bg-brand-50 p-5">
                     <div class="relative z-10 max-w-[75%]">
                         <h1 class="text-xl font-black sm:text-2xl">{{ __('app.dash.welcome', ['name' => $user->displayName()]) }}</h1>
                         <p class="mt-1 text-sm text-slate-600 sm:text-base">{{ __('app.dash.welcome_text') }}</p>
                     </div>
-                    <div aria-hidden="true" class="absolute -bottom-2 end-4 text-7xl drop-shadow-sm sm:text-8xl">🧑‍🎓</div>
                 </section>
 
                 {{-- Continue learning --}}

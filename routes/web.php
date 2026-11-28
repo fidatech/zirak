@@ -12,6 +12,7 @@ use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TeachController;
 use App\Http\Controllers\TelegramAuthController;
 use App\Http\Controllers\TelegramWebhookController;
@@ -20,6 +21,9 @@ use App\Http\Controllers\VideoUploadController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots']);
+Route::get('/llms.txt', [SeoController::class, 'llms']);
 Route::get('/courses', [CatalogController::class, 'index'])->name('catalog');
 Route::get('/subjects/{category}', [CatalogController::class, 'index'])->name('catalog.category');
 Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');

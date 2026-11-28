@@ -14,6 +14,9 @@ use Filament\Widgets\TableWidget;
 /** The teacher's courses with students and earnings. Only their own courses. */
 class MyCoursesTable extends TableWidget
 {
+    /** No automatic refresh: the default re-asks the server every 5 seconds. */
+    protected ?string $pollingInterval = null;
+
     protected static ?int $sort = 2;
 
     public function table(Table $table): Table

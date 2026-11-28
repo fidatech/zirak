@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\ProgressService;
 use App\Services\Settings;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
@@ -11,6 +12,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->scoped(ProgressService::class);
         $this->app->singleton(Settings::class);
 
         $this->app->bind(SmsSender::class, fn () => match (config('zirak.sms_driver')) {

@@ -15,6 +15,9 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class TeacherStats extends StatsOverviewWidget
 {
+    /** No automatic refresh: the default re-asks the server every 5 seconds. */
+    protected ?string $pollingInterval = null;
+
     protected static ?int $sort = -1;
 
     protected function getStats(): array

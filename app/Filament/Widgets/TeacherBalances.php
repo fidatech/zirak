@@ -11,6 +11,9 @@ use Filament\Widgets\TableWidget;
 /** What Zirak owes each teacher right now. Shown on the Teacher payouts page. */
 class TeacherBalances extends TableWidget
 {
+    /** No automatic refresh: the default re-asks the server every 5 seconds. */
+    protected ?string $pollingInterval = null;
+
     protected static bool $isDiscovered = false;
 
     protected int|string|array $columnSpan = 'full';

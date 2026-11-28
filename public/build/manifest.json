@@ -92,7 +92,7 @@
     "src": "node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-symbols-700-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-D_FMFHVU.css",
+    "file": "assets/app-Cj5_j4oi.css",
     "name": "app",
     "names": [
       "app.css"
@@ -149,7 +149,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BXFizAYM.js",
+    "file": "assets/app-XUlf4TiH.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

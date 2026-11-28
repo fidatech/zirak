@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Models\Certificate;
 use App\Models\Chapter;
 use App\Models\Course;
+use App\Models\Lesson;
 use App\Models\LessonCompletion;
 use App\Models\PracticeAnswer;
+use App\Models\Question;
 use App\Models\TestAttempt;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -27,33 +29,60 @@ class ProgressService
      */
     public function chapterState(User $user, Chapter $chapter): array
     {
-        $lessonIds = $chapter->lessons()->pluck('id');
-        $lessonsDone = LessonCompletion::where('user_id', $user->id)->whereIn('lesson_id', $lessonIds)->count();
+        return $this->chapterStates($user, collect([$chapter]))[$chapter->id];
+    }
 
-        $practiceIds = $chapter->practiceQuestions()->pluck('id');
-        $answers = PracticeAnswer::where('user_id', $user->id)->whereIn('question_id', $practiceIds)->get();
+    /**
+     * States for many chapters at once: five queries in total, however many chapters there are.
+     *
+     * @param  Collection<int, Chapter>  $chapters
+     * @return Collection<int, array> keyed by chapter id
+     */
+    public function chapterStates(User $user, Collection $chapters): Collection
+    {
+        $ids = $chapters->pluck('id');
+        if ($ids->isEmpty()) {
+            return collect();
+        }
 
-        $testTotal = $chapter->testQuestions()->count();
-        $best = TestAttempt::where('user_id', $user->id)->where('chapter_id', $chapter->id)->max('score');
+        $lessons = Lesson::whereIn('chapter_id', $ids)->get(['id', 'chapter_id'])->groupBy('chapter_id');
+        $done = LessonCompletion::where('user_id', $user->id)
+            ->whereIn('lesson_id', $lessons->flatten()->pluck('id'))->pluck('lesson_id')->flip();
+        $questions = Question::whereIn('chapter_id', $ids)->get(['id', 'chapter_id', 'kind'])->groupBy('chapter_id');
+        $answers = PracticeAnswer::where('user_id', $user->id)
+            ->whereIn('question_id', $questions->flatten()->pluck('id'))->get(['question_id', 'is_correct'])->keyBy('question_id');
+        $best = TestAttempt::where('user_id', $user->id)->whereIn('chapter_id', $ids)
+            ->groupBy('chapter_id')->selectRaw('chapter_id, MAX(score) as best')->pluck('best', 'chapter_id');
 
-        $learnDone = $lessonIds->count() === 0 || $lessonsDone >= $lessonIds->count();
-        $practiceDone = $practiceIds->count() === 0 || $answers->count() >= $practiceIds->count();
-        $passed = $testTotal === 0 ? ($learnDone && $practiceDone) : ($best !== null && $best >= $this->passMark());
+        return $chapters->mapWithKeys(function (Chapter $chapter) use ($lessons, $done, $questions, $answers, $best) {
+            $lessonIds = ($lessons[$chapter->id] ?? collect())->pluck('id');
+            $lessonsDone = $lessonIds->filter(fn ($id) => isset($done[$id]))->count();
+            $kind = fn ($q) => $q->kind instanceof \BackedEnum ? $q->kind->value : $q->kind;
+            $all = $questions[$chapter->id] ?? collect();
+            $practiceIds = $all->filter(fn ($q) => $kind($q) === 'practice')->pluck('id');
+            $testTotal = $all->filter(fn ($q) => $kind($q) === 'test')->count();
+            $mine = $practiceIds->map(fn ($id) => $answers[$id] ?? null)->filter();
+            $bestScore = $best[$chapter->id] ?? null;
 
-        return [
-            'lessons_total' => $lessonIds->count(),
-            'lessons_done' => $lessonsDone,
-            'learn_done' => $learnDone,
-            'practice_total' => $practiceIds->count(),
-            'practice_answered' => $answers->count(),
-            'practice_correct' => $answers->where('is_correct', true)->count(),
-            'practice_done' => $practiceDone,
-            'test_total' => $testTotal,
-            'test_unlocked' => $learnDone && $practiceDone,
-            'best_score' => $best !== null ? (int) $best : null,
-            'passed' => $passed,
-            'complete' => $learnDone && $practiceDone && $passed,
-        ];
+            $learnDone = $lessonIds->count() === 0 || $lessonsDone >= $lessonIds->count();
+            $practiceDone = $practiceIds->count() === 0 || $mine->count() >= $practiceIds->count();
+            $passed = $testTotal === 0 ? ($learnDone && $practiceDone) : ($bestScore !== null && $bestScore >= $this->passMark());
+
+            return [$chapter->id => [
+                'lessons_total' => $lessonIds->count(),
+                'lessons_done' => $lessonsDone,
+                'learn_done' => $learnDone,
+                'practice_total' => $practiceIds->count(),
+                'practice_answered' => $mine->count(),
+                'practice_correct' => $mine->where('is_correct', true)->count(),
+                'practice_done' => $practiceDone,
+                'test_total' => $testTotal,
+                'test_unlocked' => $learnDone && $practiceDone,
+                'best_score' => $bestScore !== null ? (int) $bestScore : null,
+                'passed' => $passed,
+                'complete' => $learnDone && $practiceDone && $passed,
+            ]];
+        });
     }
 
     /**
@@ -61,8 +90,8 @@ class ProgressService
      */
     public function courseState(User $user, Course $course): array
     {
-        $chapters = $course->chapters()->get();
-        $states = $chapters->mapWithKeys(fn (Chapter $c) => [$c->id => $this->chapterState($user, $c)]);
+        $chapters = $course->relationLoaded('chapters') ? $course->chapters : $course->chapters()->get();
+        $states = $this->chapterStates($user, $chapters);
 
         $steps = 0;
         $done = 0;
@@ -149,6 +178,14 @@ class ProgressService
     }
 
     public function streak(User $user): int
+    {
+        return $this->streaks[$user->id] ??= $this->countStreak($user);
+    }
+
+    /** @var array<int, int> one count per user per request */
+    private array $streaks = [];
+
+    private function countStreak(User $user): int
     {
         $dates = LessonCompletion::where('user_id', $user->id)->pluck('completed_at')
             ->merge(PracticeAnswer::where('user_id', $user->id)->pluck('updated_at'))

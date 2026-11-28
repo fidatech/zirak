@@ -6,6 +6,7 @@ use App\Enums\CourseStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 /** One step of the Zirak AI path (Level 1 → 5), described in Dari, Pashto and English. */
 class AiLevel extends Model
@@ -25,6 +26,17 @@ class AiLevel extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true)->orderBy('number');
+    }
+
+    /** The active levels for menus and the footer: one query per request, however many places show them. */
+    public static function forMenu(): Collection
+    {
+        $request = request();
+        if (! $request->attributes->has('zirak.levels')) {
+            $request->attributes->set('zirak.levels', static::active()->with('course:id,slug,status,is_free,price_afn')->get());
+        }
+
+        return $request->attributes->get('zirak.levels');
     }
 
     /** Text in the current language, falling back to Dari, then English. */

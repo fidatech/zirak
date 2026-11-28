@@ -51,6 +51,10 @@ class TeachController extends Controller
         $courses = $teacher->taughtCourses()->where('status', CourseStatus::Published)->forCards()->latest('published_at')->get();
         abort_unless($teacher->isTeacher() || $courses->isNotEmpty(), 404);
 
+        seo()->index($courses->isNotEmpty())->title($teacher->publicName().sep().__('app.brand'))
+            ->describe(__('app.seo.teacher_desc', ['name' => $teacher->publicName()]))
+            ->schema(['@type' => 'Person', 'name' => $teacher->publicName(), 'url' => route('teachers.show', $teacher), 'worksFor' => ['@id' => url('/').'#organization']]);
+
         return view('teach.show', [
             'teacher' => $teacher,
             'courses' => $courses,
