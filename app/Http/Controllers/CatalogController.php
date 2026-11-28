@@ -37,11 +37,44 @@ class CatalogController extends Controller
             ->when(empty($filters['sort']) || $filters['sort'] === 'newest', fn ($q) => $q->orderByDesc('is_featured')->latest('published_at'))
             ->paginate(12)->withQueryString();
 
+        // Active filters as removable chips: each chip's link is this page without that one value.
+        $base = $category ? route('catalog.category', $category) : route('catalog');
+        $query = $request->only(['q', 'level', 'language', 'price', 'sort']);
+        $without = function (string $key, ?string $value = null) use ($base, $query) {
+            $next = $query;
+            if ($value === null) {
+                unset($next[$key]);
+            } else {
+                $next[$key] = array_values(array_diff((array) ($next[$key] ?? []), [$value]));
+            }
+
+            return $base.(($q = http_build_query(array_filter($next, fn ($v) => $v !== null && $v !== '' && $v !== []))) ? '?'.$q : '');
+        };
+        $levels = CourseLevel::options();
+        $chips = [];
+        if (filled($filters['q'] ?? null)) {
+            $chips[] = ['“'.$filters['q'].'”', $without('q')];
+        }
+        foreach ($filters['level'] ?? [] as $v) {
+            isset($levels[$v]) && $chips[] = [$levels[$v], $without('level', $v)];
+        }
+        foreach ($filters['language'] ?? [] as $v) {
+            in_array($v, ['prs', 'ps', 'en'], true) && $chips[] = [__('app.lang.'.$v), $without('language', $v)];
+        }
+        if (filled($filters['price'] ?? null)) {
+            $chips[] = [__('app.'.$filters['price']), $without('price')];
+        }
+        if ($category) {
+            $chips[] = [$category->name(), route('catalog', array_filter($query, fn ($v) => $v !== null && $v !== '' && $v !== []))];
+        }
+
         return view('catalog.index', [
+            'chips' => $chips,
+            'planOn' => (bool) config('zirak.subscription.enabled'),
             'category' => $category,
             'categories' => Category::active()->withCount(['courses' => fn ($q) => $q->published()])->get(),
             'courses' => $courses,
-            'levels' => CourseLevel::options(),
+            'levels' => $levels,
             'filters' => $filters,
         ]);
     }
