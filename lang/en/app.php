@@ -578,6 +578,11 @@ return [
         'market_text' => 'Courses made by Zirak and by independent teachers. Buy one and keep it forever, or open them all with Zirak Plus.',
         'browse_all' => 'Browse all courses',
         'market_empty' => 'New courses are being added. Check back soon.',
+        'why_kicker' => 'Made for Afghanistan',
+        'why2_q' => 'What is a prompt?',
+        'why2_a' => 'The words you give the AI.',
+        'why3_chip' => 'Chapter saved for offline',
+        'why4_chip' => 'Certificate is real',
         'why_title' => 'Why students learn with Zirak',
         'why1_t' => 'In Dari, Pashto and English',
         'why1' => 'Every class is taught in your own language, step by step.',
@@ -625,6 +630,8 @@ return [
 
     'faq' => [
         'title' => 'Questions people ask about Zirak',
+        'side_title' => 'Still deciding?',
+        'side_text' => 'These are the questions students ask us most before they start. If yours is not here, write to us.',
         'q1' => 'What is Zirak?',
         'a1' => 'Zirak is an online institute for Afghanistan that teaches artificial intelligence and modern digital skills in Dari, Pashto and English. The AI classes go from Level 1 for complete beginners up to Level 5, and each level has short video lessons, practice, a test and a certificate.',
         'q2' => 'Do I need to know anything before I start learning AI?',
