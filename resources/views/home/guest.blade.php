@@ -140,15 +140,50 @@
     </section>
 
     {{-- ================= WHY ZIRAK ================= --}}
-    <section id="why">
+    <section id="why" class="border-t border-line bg-ground">
         <div class="mx-auto max-w-6xl px-5 py-14 lg:py-16">
-            <h2 class="mb-8 text-3xl font-black">{{ __('app.home2.why_title') }}</h2>
-            <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mb-9 max-w-2xl">
+                <div class="mb-2 text-sm font-extrabold uppercase tracking-wider text-brand-600">{{ __('app.home2.why_kicker') }}</div>
+                <h2 class="text-3xl font-black">{{ __('app.home2.why_title') }}</h2>
+            </div>
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach (['globe', 'chat', 'cloud-off', 'award'] as $i => $icon)
-                    <div class="flex flex-col gap-3">
-                        <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><x-svg-icon :name="$icon" :size="22" /></span>
-                        <div class="text-lg font-extrabold">{{ __('app.home2.why'.($i + 1).'_t') }}</div>
-                        <p class="leading-7 text-muted">{{ __('app.home2.why'.($i + 1)) }}</p>
+                    <div class="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition duration-200 hover:-translate-y-1 hover:border-brand-600 hover:shadow-soft">
+                        {{-- A small picture of the promise itself --}}
+                        <div @class(['flex h-36 items-center justify-center px-5', $i % 2 ? 'bg-accent-100' : 'bg-brand-50']) aria-hidden="true">
+                            @if ($i === 0)
+                                <div class="flex flex-wrap justify-center gap-2 text-sm font-extrabold">
+                                    <span class="rounded-full bg-brand-600 px-3.5 py-1.5 text-white">دری</span>
+                                    <span class="rounded-full bg-white px-3.5 py-1.5 text-brand-700 ring-1 ring-brand-200">پښتو</span>
+                                    <span class="rounded-full bg-accent-400 px-3.5 py-1.5 text-ink">English</span>
+                                </div>
+                            @elseif ($i === 1)
+                                <div class="flex w-full max-w-[220px] flex-col gap-2 text-[13px] font-bold leading-5">
+                                    <span class="self-end rounded-2xl rounded-ee-sm bg-brand-600 px-3 py-1.5 text-white">{{ __('app.home2.why2_q') }}</span>
+                                    <span class="flex items-start gap-1.5 self-start rounded-2xl rounded-ss-sm bg-white px-3 py-1.5 text-ink ring-1 ring-line"><x-svg-icon name="sparkle" :size="14" class="mt-0.5 shrink-0 text-brand-600" />{{ __('app.home2.why2_a') }}</span>
+                                </div>
+                            @elseif ($i === 2)
+                                <div class="w-full max-w-[220px] rounded-xl bg-white p-3 ring-1 ring-brand-100">
+                                    <div class="flex items-center gap-2 text-[13px] font-extrabold text-ink">
+                                        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"><x-svg-icon name="download" :size="14" /></span>
+                                        {{ __('app.home2.why3_chip') }}
+                                    </div>
+                                    <div class="mt-2.5 h-2 rounded-full bg-brand-100"><div class="h-2 w-full rounded-full bg-brand-600"></div></div>
+                                </div>
+                            @else
+                                <div class="w-full max-w-[220px] rounded-xl border-2 border-dashed border-accent-500 bg-white p-3 text-center">
+                                    <div class="font-mono text-[15px] font-black tracking-wider text-ink" dir="ltr">ZRK-26-4F7K2A</div>
+                                    <div class="mt-1.5 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-extrabold text-brand-700"><x-svg-icon name="check" :size="13" />{{ __('app.home2.why4_chip') }}</div>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="flex flex-1 flex-col gap-2 p-6">
+                            <div class="flex items-center gap-3">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white"><x-svg-icon :name="$icon" :size="20" /></span>
+                                <h3 class="text-[17px] font-extrabold leading-snug">{{ __('app.home2.why'.($i + 1).'_t') }}</h3>
+                            </div>
+                            <p class="leading-7 text-muted">{{ __('app.home2.why'.($i + 1)) }}</p>
+                        </div>
                     </div>
                 @endforeach
             </div>
@@ -175,18 +210,34 @@
 
     {{-- ================= QUESTIONS (also printed as FAQ structured data) ================= --}}
     <section id="faq" class="scroll-mt-24 border-t border-line bg-white">
-        <div class="mx-auto max-w-3xl px-5 py-14 lg:py-16">
-            <h2 class="mb-6 text-center text-3xl font-black">{{ __('app.faq.title') }}</h2>
-            <div class="rounded-2xl border border-line">
-                @foreach (\App\Support\Faq::items() as $i => $item)
-                    <details @class(['group px-5', 'border-t border-line' => $i]) @if ($i === 0) open @endif>
-                        <summary class="flex cursor-pointer list-none items-center gap-3 py-4 text-lg font-extrabold text-ink">
-                            <h3 class="flex-1 text-[17px]">{{ $item['q'] }}</h3>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-brand-600 transition group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                        </summary>
-                        <p class="pb-5 leading-8 text-muted">{{ $item['a'] }}</p>
-                    </details>
-                @endforeach
+        <div class="mx-auto grid max-w-6xl gap-8 px-5 py-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:py-16">
+            <div class="order-2 lg:sticky lg:top-24 lg:order-none lg:self-start">
+                <div class="overflow-hidden rounded-3xl bg-brand-600 text-white">
+                    <x-faq-art class="mx-auto block h-auto w-full max-w-[300px] px-6 pt-7 lg:max-w-none" />
+                    <div class="flex flex-col gap-2 p-7 pt-5">
+                        <div class="text-xl font-black leading-snug">{{ __('app.faq.side_title') }}</div>
+                        <p class="leading-7 text-white/90">{{ __('app.faq.side_text') }}</p>
+                        @if ($telegram)
+                            <a href="{{ $telegram }}" rel="noopener" class="btn-accent mt-2 flex items-center gap-2 self-start rounded-xl px-5 py-3 font-extrabold"><x-svg-icon name="send" :size="17" />{{ __('app.home2.help_btn') }}</a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            <div>
+                <h2 class="mb-6 text-3xl font-black">{{ __('app.faq.title') }}</h2>
+                <div class="flex flex-col gap-3">
+                    @foreach (\App\Support\Faq::items() as $i => $item)
+                        <details class="group rounded-2xl border border-line bg-white px-5 transition-colors open:border-brand-600 open:bg-brand-50 hover:border-brand-600" @if ($i === 0) open @endif>
+                            <summary class="flex cursor-pointer list-none items-center gap-3 py-4 text-ink [&::-webkit-details-marker]:hidden">
+                                <h3 class="flex-1 text-[17px] font-extrabold leading-7">{{ $item['q'] }}</h3>
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 transition group-open:rotate-45 group-open:bg-brand-600 group-open:text-white">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                                </span>
+                            </summary>
+                            <p class="pb-5 leading-8 text-muted">{{ $item['a'] }}</p>
+                        </details>
+                    @endforeach
+                </div>
             </div>
         </div>
     </section>
