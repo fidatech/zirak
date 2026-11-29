@@ -20,6 +20,9 @@
         @case('motion')<circle cx="40" cy="32" r="13" fill="{{ $strong }}"/><path d="m36 26 10 6-10 6z" fill="#fff"/><path d="M12 24h10M10 32h12M12 40h10" stroke="{{ $strong }}" stroke-width="3.5" stroke-linecap="round"/>@break
         @case('briefcase')<path d="M25 22v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4" stroke="{{ $strong }}" stroke-width="3.5" fill="none"/><rect x="12" y="22" width="40" height="26" rx="5" fill="{{ $strong }}"/><path d="M12 33h40" stroke="#fff" stroke-width="3"/><rect x="28" y="30" width="8" height="6" rx="1.5" fill="#fff"/>@break
         @case('monitor')<rect x="11" y="15" width="42" height="27" rx="4" fill="{{ $strong }}"/><rect x="16" y="20" width="32" height="17" rx="1.5" fill="#fff"/><path d="M26 49h12M32 42v7" stroke="{{ $strong }}" stroke-width="3.5" stroke-linecap="round"/>@break
+        @case('link')<path d="M28 36a8 8 0 0 0 11.3 0l7-7A8 8 0 0 0 35 17.7l-3 3M36 28a8 8 0 0 0-11.3 0l-7 7A8 8 0 0 0 29 46.3l3-3" stroke="{{ $strong }}" stroke-width="5" fill="none" stroke-linecap="round"/>@break
+        @case('box')<path d="M32 13 13 22v20l19 9 19-9V22z" fill="{{ $strong }}"/><path d="M13 22l19 9 19-9M32 31v20" stroke="#fff" stroke-width="3" fill="none" stroke-linejoin="round"/>@break
+        @case('translate')<rect x="10" y="14" width="26" height="22" rx="4" fill="{{ $strong }}"/><path d="M17 30l6-11 6 11M19 26.5h8" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="28" width="26" height="22" rx="4" fill="{{ $strong }}" opacity=".65"/><path d="M35 35h12M41 35v-2M45 35c-1 5-4 8-9 10M38 39c2 3 5 5 9 6" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>@break
         @default<rect x="18" y="18" width="28" height="28" rx="6" fill="{{ $strong }}"/><circle cx="27" cy="30" r="3" fill="#fff"/><circle cx="37" cy="30" r="3" fill="#fff"/><path d="M26 38h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
     @endswitch
 </svg>

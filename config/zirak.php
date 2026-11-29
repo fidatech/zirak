@@ -10,7 +10,7 @@ return [
         'en' => ['label' => 'English', 'dir' => 'ltr', 'carbon' => 'en'],
     ],
 
-    'default_locale' => env('ZIRAK_DEFAULT_LOCALE', 'prs'),
+    'default_locale' => env('ZIRAK_DEFAULT_LOCALE', 'en'),
 
     // Minimum chapter test score (%) to pass.
     // Teacher's share of each sale, in percent (can be changed per course in admin).

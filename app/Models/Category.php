@@ -30,7 +30,7 @@ class Category extends Model
         'indigo' => ['#E0E7FF', '#4F46E5', '#312E81'],
     ];
 
-    public const ICONS = ['spark', 'film', 'story', 'code', 'palette', 'book', 'camera', 'music', 'chart', 'language', 'shield', 'terminal', 'network', 'phone', 'megaphone', 'motion', 'briefcase', 'monitor'];
+    public const ICONS = ['spark', 'film', 'story', 'code', 'palette', 'book', 'camera', 'music', 'chart', 'language', 'shield', 'terminal', 'network', 'phone', 'megaphone', 'motion', 'briefcase', 'monitor', 'link', 'box', 'translate'];
 
     public function courses(): HasMany
     {

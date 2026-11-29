@@ -1,6 +1,6 @@
 # CLAUDE.md — Zirak LMS
 
-Online AI & skills institute for Afghan learners in **Dari (`prs`)**, **Pashto (`ps`)** and **English (`en`)**. Most users are on cheap Android phones with slow, expensive mobile data. Production hosting is **cPanel** (Apache, PHP 8.3+, MySQL, cron) — no Node, Redis or long-running workers on the server.
+Online AI & skills institute for Afghan learners in **Dari (`prs`)**, **Pashto (`ps`)** and **English (`en`)**. A new visitor sees **English** first (`zirak.default_locale`, changed in Admin → Settings → Language); a person's own choice is remembered. Most users are on cheap Android phones with slow, expensive mobile data. Production hosting is **cPanel** (Apache, PHP 8.3+, MySQL, cron) — no Node, Redis or long-running workers on the server.
 
 ## Stack
 - Laravel 13 (PHP 8.3+), Blade views + Tailwind CSS 4 + Alpine.js, built with Vite. **Built assets in `public/build` are committed** (cPanel has no Node).

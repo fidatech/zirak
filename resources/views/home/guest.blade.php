@@ -125,7 +125,7 @@
             {{-- The fields beside AI: open ones first, the rest marked as coming soon --}}
             @php($fields = $categories->where('slug', '!=', 'ai')->sortByDesc(fn ($c) => $c->courses_count > 0)->values())
             @if ($fields->isNotEmpty())
-                <div class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                <div class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                     @foreach ($fields as $field)
                         <a href="{{ route('catalog.category', $field) }}" class="group flex flex-col items-center gap-2.5 rounded-2xl border border-line bg-white px-3 py-5 text-center transition duration-200 hover:-translate-y-1 hover:border-brand-600 hover:shadow-soft">
                             <span class="flex h-16 w-16 items-center justify-center rounded-2xl" style="background: {{ $field->palette()[0] }}"><x-subject-art :category="$field" :size="46" /></span>

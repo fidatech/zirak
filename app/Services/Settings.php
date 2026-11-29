@@ -34,6 +34,7 @@ class Settings
         'plan_price_afn' => ['zirak.subscription.price_afn', 'int', false],
         'plan_teacher_share' => ['zirak.subscription.teacher_share', 'int', false],
         'teacher_share' => ['zirak.teacher_share', 'int', false],
+        'default_locale' => ['zirak.default_locale', 'string', false],
         'mail_mailer' => ['mail.default', 'string', false],
         'mail_from_address' => ['mail.from.address', 'string', false],
         'mail_from_name' => ['mail.from.name', 'string', false],

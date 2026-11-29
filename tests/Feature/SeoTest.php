@@ -34,11 +34,13 @@ class SeoTest extends TestCase
 
     public function test_home_page_has_description_language_versions_and_structured_data(): void
     {
+        // English is the default language: its pages have no ?lang=, Dari and Pashto do.
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('<meta name="description" content="'.e(mb_substr(__('app.seo.home_desc', [], 'prs'), 0, 80)), $html);
+        $this->assertStringContainsString('<html lang="en" dir="ltr"', $html);
+        $this->assertStringContainsString('<meta name="description" content="'.e(mb_substr(__('app.seo.home_desc', [], 'en'), 0, 80)), $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'">', $html);
         $this->assertStringContainsString('hreflang="ps-AF" href="'.url('/').'?lang=ps"', $html);
-        $this->assertStringContainsString('hreflang="en" href="'.url('/').'?lang=en"', $html);
+        $this->assertStringContainsString('hreflang="fa-AF" href="'.url('/').'?lang=prs"', $html);
         $this->assertStringContainsString('hreflang="x-default" href="'.url('/').'"', $html);
         $this->assertStringContainsString('content="index, follow', $html);
         $this->assertStringContainsString('property="og:image" content="'.url('/og/zirak.png').'"', $html);
@@ -51,7 +53,8 @@ class SeoTest extends TestCase
 
         // The questions in the structured data are the ones people can read on the page.
         $en = $this->get('/?lang=en');
-        $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'?lang=en">', $en->getContent());
+        $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'">', $en->getContent());
+        $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'?lang=prs">', $this->get('/?lang=prs')->getContent());
         app()->setLocale('en');
         foreach (Faq::items() as $item) {
             $en->assertSee($item['q']);

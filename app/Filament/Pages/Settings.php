@@ -59,6 +59,7 @@ class Settings extends Page
             'plan_price_afn' => $s->get('plan_price_afn'),
             'plan_teacher_share' => $s->get('plan_teacher_share'),
             'teacher_share' => $s->get('teacher_share'),
+            'default_locale' => $s->get('default_locale'),
             'mail_mailer' => $s->get('mail_mailer'),
             'mail_from_address' => $s->get('mail_from_address'),
             'mail_from_name' => $s->get('mail_from_name'),
@@ -105,6 +106,13 @@ class Settings extends Page
                     TextInput::make('plan_price_afn')->label('Price per period (AFN)')->numeric()->integer()->minValue(10)->maxValue(1_000_000)->required()->suffix('AFN'),
                     TextInput::make('plan_teacher_share')->label('Teachers\' share of plan money (%)')->numeric()->integer()->minValue(0)->maxValue(100)->required()->suffix('%')
                         ->helperText('Split each month between teachers by lessons that subscribers completed in their courses.'),
+                ]),
+            Section::make('Language')
+                ->description('The language a new visitor sees first. Anyone can switch language from the menu, and their choice is remembered.')
+                ->schema([
+                    Select::make('default_locale')->label('Default language')->required()->selectablePlaceholder(false)
+                        ->options(collect(config('zirak.locales'))->map(fn ($l, $code) => ['prs' => 'Dari', 'ps' => 'Pashto', 'en' => 'English'][$code] ?? $code)->all())
+                        ->helperText('Also the language search engines treat as the main version of each page.'),
                 ]),
             Section::make('Teacher pay')
                 ->description('What a teacher keeps when a student buys one of their courses. The rest stays with Zirak.')

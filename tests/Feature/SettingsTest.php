@@ -157,4 +157,17 @@ class SettingsTest extends TestCase
 
         $this->assertSame(60, config('zirak.teacher_share'));
     }
+
+    public function test_english_is_the_default_language_and_the_owner_can_change_it(): void
+    {
+        $this->get('/')->assertOk()->assertSee('<html lang="en" dir="ltr"', false);
+
+        app(SettingsService::class)->save(['default_locale' => 'ps']);
+        app(SettingsService::class)->apply();
+        $this->flushSession();
+        $this->get('/')->assertOk()->assertSee('<html lang="ps" dir="rtl"', false);
+
+        // A visitor's own choice still wins.
+        $this->get('/?lang=prs')->assertOk()->assertSee('<html lang="fa-AF" dir="rtl"', false);
+    }
 }
