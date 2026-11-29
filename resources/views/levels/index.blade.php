@@ -15,7 +15,7 @@
                 <div class="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 ring-2 ring-accent-400">
                     <span class="rounded-md bg-accent-400 px-2 py-0.5 text-xs font-extrabold text-accent-900">{{ __('app.levels.recommended') }}</span>
                     <span class="flex-1 font-bold">{{ __('app.levels.level_n', ['n' => n($recommended->number)]) }}{{ sep() }}{{ $recommended->text('title') }}</span>
-                    <a href="{{ $recommended->url() }}" class="btn-primary rounded-xl px-5 py-2.5 font-bold">{{ __('app.levels.start_level', ['n' => n($recommended->number)]) }}</a>
+                    <a href="{{ $recommended->startUrl() }}" class="btn-primary rounded-xl px-5 py-2.5 font-bold">{{ __('app.levels.start_level', ['n' => n($recommended->number)]) }}</a>
                 </div>
             @endif
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">

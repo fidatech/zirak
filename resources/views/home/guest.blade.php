@@ -61,7 +61,7 @@
                     @if ($first->text('duration'))<span class="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2"><x-svg-icon name="calendar" :size="15" class="text-accent-400" />{{ $first->text('duration') }}</span>@endif
                 </div>
                 <div class="mt-3 flex flex-wrap gap-3">
-                    <a href="{{ $first->url() }}" class="btn-accent flex items-center gap-2 rounded-xl px-6 py-3.5 font-extrabold">{{ __('app.levels.start_level', ['n' => n($first->number)]) }}<x-svg-icon name="forward" :size="17" /></a>
+                    <a href="{{ $first->startUrl() }}" class="btn-accent flex items-center gap-2 rounded-xl px-6 py-3.5 font-extrabold">{{ __('app.levels.start_level', ['n' => n($first->number)]) }}<x-svg-icon name="forward" :size="17" /></a>
                     <a href="{{ route('levels') }}" class="rounded-xl border border-white/40 px-6 py-3.5 font-bold text-white hover:bg-white/10">{{ __('app.levels.compare') }}</a>
                 </div>
             </div>

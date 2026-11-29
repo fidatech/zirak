@@ -27,7 +27,7 @@
             <div class="font-bold text-white">{{ __('app.home2.foot_learn') }}</div>
             <a href="{{ route('catalog') }}" class="hover:text-white">{{ __('app.nav.courses') }}</a>
             @if (config('zirak.subscription.enabled'))<a href="{{ route('plans') }}" class="hover:text-white">{{ __('app.plan.nav') }}</a>@endif
-            <a href="{{ route('levels') }}#level-1" class="hover:text-white">{{ __('app.home2.free_classes') }}</a>
+            <a href="{{ route('levels.show', 1) }}" class="hover:text-white">{{ __('app.home2.free_classes') }}</a>
             <a href="{{ route('certificates.verify') }}" class="hover:text-white">{{ __('app.nav.verify') }}</a>
             <a href="{{ route('impact') }}" class="hover:text-white">{{ __('app.impact.title') }}</a>
         </div>

@@ -52,6 +52,9 @@ Route::middleware('guest')->group(function () {
 
 Route::get('/plans', [PlanController::class, 'show'])->name('plans');
 Route::get('/levels', LevelController::class)->name('levels');
+Route::get('/levels/{number}', [LevelController::class, 'show'])->whereNumber('number')->name('levels.show');
+Route::get('/levels/{number}/join', [LevelController::class, 'join'])->whereNumber('number')->name('levels.join');
+Route::post('/levels/{number}/notify', [LevelController::class, 'notify'])->whereNumber('number')->middleware(['auth', 'throttle:20,10'])->name('levels.notify');
 
 // Lesson pages are public so anyone can watch the free previews; the controller locks the rest.
 Route::get('/courses/{course}/chapters/{chapter}/{tab?}', [ChapterController::class, 'show'])

@@ -26,6 +26,9 @@ class SeoController extends Controller
             [route('levels'), AiLevel::max('updated_at'), 'weekly', '0.9'],
             [route('catalog'), (clone $published)->max('updated_at'), 'daily', '0.9'],
         ];
+        foreach (AiLevel::active()->get() as $level) {
+            $urls[] = [$level->url(), $level->updated_at, 'weekly', '0.8'];
+        }
         if (config('zirak.subscription.enabled')) {
             $urls[] = [route('plans'), null, 'monthly', '0.7'];
         }
