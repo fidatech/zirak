@@ -29,10 +29,13 @@
             @if (config('zirak.subscription.enabled'))<a href="{{ route('plans') }}" class="hover:text-white">{{ __('app.plan.nav') }}</a>@endif
             <a href="{{ route('levels') }}#level-1" class="hover:text-white">{{ __('app.home2.free_classes') }}</a>
             <a href="{{ route('certificates.verify') }}" class="hover:text-white">{{ __('app.nav.verify') }}</a>
+            <a href="{{ route('impact') }}" class="hover:text-white">{{ __('app.impact.title') }}</a>
         </div>
         <div class="flex flex-col gap-3">
             <div class="font-bold text-white">{{ __('app.home2.foot_zirak') }}</div>
             <a href="{{ auth()->check() ? route('teach.apply') : route('register', ['as' => 'teacher']) }}" class="hover:text-white">{{ __('app.landing.nav_teach') }}</a>
+            <a href="{{ route('partners') }}" class="hover:text-white">{{ __('app.partners.nav') }}</a>
+            @auth<a href="{{ route('cohort.join') }}" class="hover:text-white">{{ __('app.cohort.link') }}</a>@endauth
             @guest<a href="{{ route('login') }}" class="hover:text-white">{{ __('app.nav.login') }}</a>@endguest
             <div class="mt-3 font-bold text-white">{{ __('app.home2.foot_lang') }}</div>
             <div class="flex flex-wrap gap-3">

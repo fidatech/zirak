@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\EmailCodeService;
+use App\Support\Provinces;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -28,6 +29,8 @@ class ProfileController extends Controller
             'name' => ['nullable', 'string', 'max:120'],
             'nickname' => ['nullable', 'string', 'max:60'],
             'locale' => ['required', Rule::in(array_keys(config('zirak.locales')))],
+            'gender' => ['nullable', Rule::in(['female', 'male'])],
+            'province' => ['nullable', Rule::in(array_keys(Provinces::LIST))],
             'email' => ['sometimes', 'required', 'string', 'email:rfc', 'max:190', Rule::unique('users', 'email')->ignore($request->user()->id)],
         ], ['email.unique' => __('app.auth.email_taken')]);
 

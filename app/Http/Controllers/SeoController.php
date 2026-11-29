@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\App;
 class SeoController extends Controller
 {
     /** Paths that are private or have nothing to index. */
-    private const PRIVATE = ['/admin', '/teach', '/login', '/register', '/email', '/forgot-password', '/reset-password', '/profile', '/report', '/certificates', '/payments', '/offline', '/become-a-teacher', '/webhooks', '/video-uploads', '/livewire'];
+    private const PRIVATE = ['/admin', '/teach', '/login', '/register', '/email', '/forgot-password', '/reset-password', '/profile', '/report', '/certificates', '/payments', '/offline', '/become-a-teacher', '/join', '/partners/report', '/webhooks', '/video-uploads', '/livewire'];
 
     public function sitemap(): Response
     {
@@ -30,6 +30,8 @@ class SeoController extends Controller
             $urls[] = [route('plans'), null, 'monthly', '0.7'];
         }
         $urls[] = [route('certificates.verify'), null, 'yearly', '0.3'];
+        $urls[] = [route('impact'), null, 'weekly', '0.6'];
+        $urls[] = [route('partners'), null, 'monthly', '0.6'];
         foreach (Category::active()->whereHas('courses', fn ($q) => $q->published())->get() as $category) {
             $urls[] = [route('catalog.category', $category), $category->updated_at, 'weekly', '0.6'];
         }

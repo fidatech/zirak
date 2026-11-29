@@ -5,9 +5,12 @@ use App\Http\Controllers\BunnyWebhookController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ChapterController;
+use App\Http\Controllers\CohortController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImpactController;
 use App\Http\Controllers\LevelController;
+use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
@@ -28,6 +31,10 @@ Route::get('/courses', [CatalogController::class, 'index'])->name('catalog');
 Route::get('/subjects/{category}', [CatalogController::class, 'index'])->name('catalog.category');
 Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
 Route::get('/verify/{code?}', [CertificateController::class, 'verify'])->name('certificates.verify');
+Route::get('/impact', ImpactController::class)->name('impact');
+Route::get('/partners', [PartnerController::class, 'show'])->name('partners');
+Route::post('/partners', [PartnerController::class, 'store'])->middleware('throttle:5,10')->name('partners.send');
+Route::get('/partners/report/{token}', [PartnerController::class, 'report'])->name('partners.report');
 Route::view('/offline', 'offline')->name('offline');
 
 Route::middleware('guest')->group(function () {
@@ -57,6 +64,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/become-a-teacher', [TeachController::class, 'apply'])->name('teach.apply');
     Route::post('/become-a-teacher', [TeachController::class, 'submit'])->middleware('throttle:5,60')->name('teach.submit');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/join', [CohortController::class, 'show'])->name('cohort.join');
+    Route::post('/join', [CohortController::class, 'join'])->middleware('throttle:10,10')->name('cohort.join.send');
+    Route::post('/outcome', [CohortController::class, 'outcome'])->name('outcome.store');
     // Confirming the email address (everyone must, before using the account).
     Route::get('/email/confirm', [AuthController::class, 'showConfirm'])->name('email.confirm');
     Route::post('/email/confirm', [AuthController::class, 'confirm'])->name('email.confirm.send')->middleware('throttle:10,1');
