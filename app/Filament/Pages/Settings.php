@@ -20,6 +20,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -57,6 +58,13 @@ class Settings extends Page
             'plan_enabled' => (bool) $s->get('plan_enabled'),
             'plan_price_afn' => $s->get('plan_price_afn'),
             'plan_teacher_share' => $s->get('plan_teacher_share'),
+            'mail_mailer' => $s->get('mail_mailer'),
+            'mail_from_address' => $s->get('mail_from_address'),
+            'mail_from_name' => $s->get('mail_from_name'),
+            'mail_host' => $s->get('mail_host'),
+            'mail_port' => $s->get('mail_port'),
+            'mail_username' => $s->get('mail_username'),
+            'mail_password' => null,
             // Secrets are never sent back to the browser.
             'hesabpay_api_key' => null,
             'anthropic_api_key' => null,
@@ -122,6 +130,23 @@ class Settings extends Page
                             ->action(fn () => $this->testTutor()),
                     ]),
                 ]),
+            Section::make('Email')
+                ->description('Sign-up codes and password links are sent by email. "This server" works on cPanel without a mailbox password; choose SMTP to send through a mailbox or an email service.')
+                ->columns(2)
+                ->schema([
+                    Select::make('mail_mailer')->label('Send email with')->required()->native(false)
+                        ->options(array_filter(['sendmail' => 'This server (sendmail)', 'smtp' => 'SMTP mailbox or service', 'log' => $production ? null : 'Log file (local testing only)', 'array' => $production ? null : 'Nowhere (automated tests)'])),
+                    TextInput::make('mail_from_address')->label('From address')->email()->required()->maxLength(190)->helperText('Use an address at your own domain, e.g. no-reply@zirak.af.'),
+                    TextInput::make('mail_from_name')->label('From name')->required()->maxLength(60),
+                    TextInput::make('mail_host')->label('SMTP host')->maxLength(190),
+                    TextInput::make('mail_port')->label('SMTP port')->numeric()->integer()->minValue(1)->maxValue(65535)->helperText('Usually 465 or 587.'),
+                    TextInput::make('mail_username')->label('SMTP username')->maxLength(190),
+                    $this->secret('mail_password', 'SMTP password'),
+                    Actions::make([
+                        Action::make('testEmail')->label('Save and send me a test email')->color('gray')
+                            ->action(fn () => $this->testEmail()),
+                    ])->columnSpanFull(),
+                ]),
             Section::make('Telegram')
                 ->description('Create a bot with @BotFather, paste its token, then press "Save and connect bot".')
                 ->schema([
@@ -154,6 +179,19 @@ class Settings extends Page
 
         if ($notify) {
             Notification::make()->title('Settings saved')->success()->send();
+        }
+    }
+
+    public function testEmail(): void
+    {
+        $this->save(false);
+        $to = auth()->user()->email;
+        try {
+            Mail::raw(__('app.mail.test_text', [], 'en'), fn ($message) => $message->to($to)->subject(__('app.mail.test_subject', [], 'en')));
+            Notification::make()->title('Test email sent to '.$to)->body('If it does not arrive in a minute, check the spam folder and the From address.')->success()->send();
+        } catch (Throwable $e) {
+            report($e);
+            Notification::make()->title('The email could not be sent')->body(Str::limit($e->getMessage(), 200))->danger()->persistent()->send();
         }
     }
 

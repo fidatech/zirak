@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\App;
 class SeoController extends Controller
 {
     /** Paths that are private or have nothing to index. */
-    private const PRIVATE = ['/admin', '/teach', '/login', '/register', '/profile', '/report', '/certificates', '/payments', '/offline', '/become-a-teacher', '/webhooks', '/video-uploads', '/livewire'];
+    private const PRIVATE = ['/admin', '/teach', '/login', '/register', '/email', '/forgot-password', '/reset-password', '/profile', '/report', '/certificates', '/payments', '/offline', '/become-a-teacher', '/webhooks', '/video-uploads', '/livewire'];
 
     public function sitemap(): Response
     {

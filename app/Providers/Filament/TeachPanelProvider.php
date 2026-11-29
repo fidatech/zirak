@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Support\LocalAvatarProvider;
+use App\Http\Middleware\EnsureEmailConfirmed;
 use App\Http\Middleware\SetLocale;
 use Filament\Actions\Action;
 use Filament\FontProviders\LocalFontProvider;
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
-/** Teacher area at /teach. Teachers use the normal site login (phone or Telegram), so this panel has no login page. */
+/** Teacher area at /teach. Teachers use the normal site login (email, or Telegram), so this panel has no login page. */
 class TeachPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
@@ -67,6 +68,7 @@ class TeachPanelProvider extends PanelProvider
             ->middleware([SetLocale::class], isPersistent: true)
             ->authMiddleware([
                 Authenticate::class,
+                EnsureEmailConfirmed::class,
             ]);
     }
 }

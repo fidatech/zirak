@@ -9,7 +9,8 @@
             <a href="{{ route('register', array_filter(['as' => $as === 'teacher' ? 'teacher' : null])) }}" @class(['rounded-xl py-2.5 text-center', 'bg-white text-ink shadow-sm' => $register, 'text-slate-500' => ! $register])>{{ __('app.auth.tab_register') }}</a>
         </nav>
 
-        <form method="POST" action="{{ route('login.send') }}" class="mt-6 flex flex-col gap-5">
+        @if (session('status'))<div class="mt-5 rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-900">{{ session('status') }}</div>@endif
+        <form method="POST" action="{{ $register ? route('register.send') : route('login.send') }}" class="mt-6 flex flex-col gap-5">
             @csrf
             <input type="hidden" name="mode" value="{{ $mode }}">
             @if ($register)
@@ -39,15 +40,12 @@
                 @if ($as === 'teacher')<p class="rounded-xl bg-brand-50 p-3 text-sm text-brand-800">{{ __('app.auth.teacher_login_note') }}</p>@endif
             @endif
 
-            <label class="flex flex-col gap-1.5">
-                <span class="text-sm font-bold text-slate-700">{{ __('app.auth.phone') }}</span>
-                <span class="flex h-13 items-center rounded-2xl border border-slate-300 bg-white transition focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100" dir="ltr">
-                    <span class="flex items-center gap-1.5 border-e border-slate-200 px-3.5 text-sm font-bold text-slate-600">🇦🇫 +93</span>
-                    <input name="phone" type="tel" inputmode="tel" autocomplete="tel" value="{{ old('phone') }}" placeholder="{{ __('app.auth.phone_hint') }}" required @unless($register) autofocus @endunless
-                           class="h-full min-w-0 flex-1 rounded-e-2xl bg-transparent px-3.5 py-3 text-lg tracking-wide outline-none">
-                </span>
-                @error('phone')<span class="text-sm text-red-700">{{ $message }}</span>@enderror
-            </label>
+            <x-auth-field name="email" type="email" :label="__('app.auth.email')" :placeholder="__('app.auth.email_hint')" autocomplete="email" inputmode="email" required :autofocus="! $register" />
+            <x-auth-field name="password" type="password" :label="__('app.auth.password')" :hint="$register ? __('app.auth.password_hint') : null"
+                          :autocomplete="$register ? 'new-password' : 'current-password'" required :minlength="$register ? 8 : null" />
+            @unless ($register)
+                <a href="{{ route('password.request') }}" class="-mt-2 self-end text-sm font-bold text-brand-600">{{ __('app.auth.forgot') }}</a>
+            @endunless
 
             <button class="btn-primary flex items-center justify-center gap-2 rounded-2xl py-4 text-lg font-bold">
                 {{ $register ? __('app.auth.create') : __('app.auth.send') }}<x-svg-icon name="forward" :size="20" class="rtl:rotate-180" />

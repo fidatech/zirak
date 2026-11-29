@@ -20,8 +20,29 @@
                 <input type="checkbox" name="data_saver" value="1" @checked(old('data_saver', $user->data_saver)) class="mt-1 h-5 w-5 accent-brand-600">
                 <span><span class="font-bold">{{ __('app.offline.data_saver') }}</span><span class="block text-sm text-slate-600">{{ __('app.offline.data_saver_help') }}</span></span>
             </label>
-            <div class="text-sm text-slate-500" dir="ltr">{{ $user->phone }}</div>
+            <label class="flex flex-col gap-1">
+                <span class="font-bold">{{ __('app.profile.email') }}</span>
+                <input name="email" type="email" value="{{ old('email', $user->email) }}" required dir="ltr" autocomplete="email" autocapitalize="none" class="rounded-xl border border-slate-300 px-4 py-3 text-start">
+                <span class="text-sm text-slate-600">{{ __('app.profile.email_help') }}</span>
+                @error('email')<span class="text-sm text-red-700">{{ $message }}</span>@enderror
+            </label>
             <button class="rounded-xl bg-brand-600 py-3 font-bold text-white">{{ __('app.save') }}</button>
+        </form>
+        <form method="POST" action="{{ route('profile.password') }}" class="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6">
+            @csrf @method('PUT')
+            <div class="font-extrabold">{{ __('app.profile.password_title') }}</div>
+            @if (filled($user->password))
+                <label class="flex flex-col gap-1"><span class="font-bold">{{ __('app.profile.password_current') }}</span>
+                    <input name="current_password" type="password" required dir="ltr" autocomplete="current-password" class="rounded-xl border border-slate-300 px-4 py-3">
+                    @error('current_password')<span class="text-sm text-red-700">{{ $message }}</span>@enderror</label>
+            @endif
+            <label class="flex flex-col gap-1"><span class="font-bold">{{ __('app.auth.password_new') }}</span>
+                <input name="password" type="password" required minlength="8" dir="ltr" autocomplete="new-password" class="rounded-xl border border-slate-300 px-4 py-3">
+                <span class="text-sm text-slate-600">{{ __('app.auth.password_hint') }}</span>
+                @error('password')<span class="text-sm text-red-700">{{ $message }}</span>@enderror</label>
+            <label class="flex flex-col gap-1"><span class="font-bold">{{ __('app.auth.password_confirm') }}</span>
+                <input name="password_confirmation" type="password" required minlength="8" dir="ltr" autocomplete="new-password" class="rounded-xl border border-slate-300 px-4 py-3"></label>
+            <button class="rounded-xl border border-brand-600 py-3 font-bold text-brand-700">{{ __('app.profile.password_title') }}</button>
         </form>
         @if (app(\App\Services\Telegram\TelegramClient::class)->configured())
             <section class="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-6">

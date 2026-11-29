@@ -33,6 +33,13 @@ class Settings
         'plan_enabled' => ['zirak.subscription.enabled', 'bool', false],
         'plan_price_afn' => ['zirak.subscription.price_afn', 'int', false],
         'plan_teacher_share' => ['zirak.subscription.teacher_share', 'int', false],
+        'mail_mailer' => ['mail.default', 'string', false],
+        'mail_from_address' => ['mail.from.address', 'string', false],
+        'mail_from_name' => ['mail.from.name', 'string', false],
+        'mail_host' => ['mail.mailers.smtp.host', 'string', false],
+        'mail_port' => ['mail.mailers.smtp.port', 'int', false],
+        'mail_username' => ['mail.mailers.smtp.username', 'string', false],
+        'mail_password' => ['mail.mailers.smtp.password', 'string', true],
         'telegram_webhook_secret' => ['services.telegram.webhook_secret', 'string', true],
     ];
 
@@ -44,6 +51,10 @@ class Settings
         foreach ($this->saved() as $key => $value) {
             [$path, $type] = self::FIELDS[$key];
             config([$path => $this->cast($value, $type)]);
+        }
+
+        if (isset($this->saved()['mail_port'])) {
+            config(['mail.mailers.smtp.scheme' => (int) config('mail.mailers.smtp.port') === 465 ? 'smtps' : null]);
         }
 
         if (isset($this->saved()['hesabpay_driver']) && ! env('HESABPAY_BASE_URL')) {

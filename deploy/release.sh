@@ -78,6 +78,15 @@ fi
 set_env() {
     if grep -qE "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else printf '%s=%s\n' "$1" "$2" >> .env; fi
 }
+# Email (sign-up codes, password links): the server's own sendmail, from an address at this domain.
+# Admin -> Settings -> Email can switch to SMTP later; values saved there win over these.
+if ! grep -qE '^MAIL_MAILER=(sendmail|smtp)$' .env; then
+    MAIL_DOMAIN=$(grep -E '^APP_URL=' .env | sed -E 's|^APP_URL=["'"'"']?https?://(www\.)?([^/"'"'"']+).*|\2|')
+    set_env MAIL_MAILER sendmail
+    set_env MAIL_FROM_ADDRESS "no-reply@${MAIL_DOMAIN:-localhost}"
+    set_env MAIL_FROM_NAME Zirak
+    echo "Email is now sent with the server's sendmail from no-reply@${MAIL_DOMAIN:-localhost}."
+fi
 if ! grep -qE '^CACHE_STORE=file$' .env || ! grep -qE '^SESSION_DRIVER=file$' .env; then
     set_env CACHE_STORE file
     set_env SESSION_DRIVER file
@@ -157,5 +166,10 @@ if [ "$HAS_UAPI" = yes ]; then
     fi
 fi
 
+# Once: check that this server can hand an email to its mail system (the result is printed, never fatal).
+if [ ! -f storage/app/.mail-checked ]; then
+    "$PHP_BIN" artisan zirak:mail-test || true
+    touch storage/app/.mail-checked
+fi
 "$PHP_BIN" artisan up
 echo "Deployed $(date -u +%FT%TZ) into ${APP_DIR}."

@@ -167,7 +167,7 @@ return [
         'title' => 'My public profile',
         'full_name' => 'Full name',
         'nickname' => 'Name shown to students (optional)',
-        'nickname_help' => 'If set, students see this instead of your full name. Your phone number is never shown.',
+        'nickname_help' => 'If set, students see this instead of your full name. Your email and phone number are never shown.',
         'headline' => 'Headline',
         'headline_hint' => 'e.g. Graphic designer, 8 years of experience',
         'bio' => 'About you',
