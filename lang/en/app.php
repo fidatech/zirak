@@ -560,6 +560,7 @@ return [
     ],
 
     'home2' => [
+        'how_text' => 'Every class follows the same four steps, so you always know what comes next.',
         'earn_kicker' => 'From learning to earning',
         'earn_title' => 'A skill can become income, if you put in the work',
         'earn1_t' => 'Learn a skill',
