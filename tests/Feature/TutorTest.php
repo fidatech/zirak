@@ -55,6 +55,7 @@ class TutorTest extends TestCase
 
     public function test_claude_api_gets_course_material_language_and_history(): void
     {
+        config(['zirak.default_locale' => 'prs']);
         config(['zirak.tutor.driver' => 'anthropic', 'zirak.tutor.api_key' => 'sk-test', 'zirak.tutor.model' => 'claude-haiku-5-5']);
         Http::fake(['api.anthropic.com/v1/messages' => Http::sequence()
             ->push(['content' => [['type' => 'text', 'text' => 'جواب اول']], 'usage' => ['input_tokens' => 900, 'output_tokens' => 50]])
