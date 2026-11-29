@@ -156,9 +156,14 @@ class TelegramTest extends TestCase
 
     public function test_telegram_only_user_cannot_unlink(): void
     {
-        $user = User::factory()->create(['phone' => null, 'email' => null, 'telegram_id' => 1]);
+        // No password: Telegram is the only way in, so it cannot be removed.
+        $user = User::factory()->create(['password' => null, 'telegram_id' => 1]);
         $this->actingAs($user)->delete('/profile/telegram')->assertSessionHasErrors('telegram');
         $this->assertSame(1, (int) $user->fresh()->telegram_id);
+
+        // An account made with Telegram has no email yet: it is asked to add one before anything else.
+        $new = User::factory()->create(['phone' => null, 'email' => null, 'email_verified_at' => null, 'password' => null, 'telegram_id' => 2]);
+        $this->actingAs($new)->get('/profile')->assertRedirect(route('email.add'));
     }
 
     public function test_webhook_requires_the_secret(): void

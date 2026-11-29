@@ -75,7 +75,8 @@ class TelegramAuthController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->phone && ! $user->email) {
+        // Without a password, Telegram is this person's only way in.
+        if (blank($user->password)) {
             return back()->withErrors(['telegram' => __('app.telegram.only_login')]);
         }
 

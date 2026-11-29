@@ -3,17 +3,19 @@
 namespace App\Models;
 
 use App\Enums\UserRole;
+use App\Notifications\ResetPasswordLink;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -37,6 +39,22 @@ class User extends Authenticatable implements FilamentUser
             'telegram_reminders' => 'boolean',
             'role' => UserRole::class,
         ];
+    }
+
+    /** Emails (confirmation code, password reset) go out in the person's own language. */
+    public function preferredLocale(): string
+    {
+        return $this->locale ?: config('zirak.default_locale');
+    }
+
+    public function hasConfirmedEmail(): bool
+    {
+        return filled($this->email) && $this->email_verified_at !== null;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordLink($token));
     }
 
     public function canAccessPanel(Panel $panel): bool

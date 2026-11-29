@@ -14,7 +14,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
-/** Paid orders of the teacher's courses. Students appear by nickname or name only, never by phone. */
+/** Paid orders of the teacher's courses. Students appear by nickname or name only, never by email or phone. */
 class SaleResource extends Resource
 {
     protected static ?string $model = Order::class;

@@ -33,9 +33,12 @@ Route::view('/offline', 'offline')->name('offline');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/login', [AuthController::class, 'sendCode'])->name('login.send')->middleware('throttle:10,1');
-    Route::get('/login/code', [AuthController::class, 'showCode'])->name('login.code');
-    Route::post('/login/code', [AuthController::class, 'verify'])->name('login.verify')->middleware('throttle:10,1');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.send')->middleware('throttle:20,1');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.send')->middleware('throttle:10,1');
+    Route::get('/forgot-password', [AuthController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendReset'])->name('password.email')->middleware('throttle:5,1');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.update')->middleware('throttle:10,1');
     Route::get('/login/telegram', [TelegramAuthController::class, 'login'])->name('login.telegram')->middleware('throttle:10,1');
     Route::get('/login/telegram/status', [TelegramAuthController::class, 'loginStatus'])->name('login.telegram.status')->middleware('throttle:60,1');
 });
@@ -54,6 +57,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/become-a-teacher', [TeachController::class, 'apply'])->name('teach.apply');
     Route::post('/become-a-teacher', [TeachController::class, 'submit'])->middleware('throttle:5,60')->name('teach.submit');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    // Confirming the email address (everyone must, before using the account).
+    Route::get('/email/confirm', [AuthController::class, 'showConfirm'])->name('email.confirm');
+    Route::post('/email/confirm', [AuthController::class, 'confirm'])->name('email.confirm.send')->middleware('throttle:10,1');
+    Route::post('/email/resend', [AuthController::class, 'resend'])->name('email.resend')->middleware('throttle:6,1');
+    Route::get('/email/add', [AuthController::class, 'showAddEmail'])->name('email.add');
+    Route::post('/email/add', [AuthController::class, 'addEmail'])->name('email.add.send')->middleware('throttle:6,1');
 
     Route::post('/plans/subscribe', [PlanController::class, 'subscribe'])->middleware('throttle:10,1')->name('plans.subscribe');
     Route::post('/courses/{course}/buy', [CourseController::class, 'purchase'])->name('courses.purchase');
@@ -74,6 +83,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password')->middleware('throttle:10,1');
     Route::get('/profile/telegram', [TelegramAuthController::class, 'link'])->name('profile.telegram')->middleware('throttle:10,1');
     Route::get('/profile/telegram/status', [TelegramAuthController::class, 'linkStatus'])->name('profile.telegram.status')->middleware('throttle:60,1');
     Route::delete('/profile/telegram', [TelegramAuthController::class, 'unlink'])->name('profile.telegram.unlink');
