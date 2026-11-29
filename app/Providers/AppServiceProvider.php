@@ -6,6 +6,7 @@ use App\Services\ProgressService;
 use App\Services\Settings;
 use App\Services\Sms\LogSmsSender;
 use App\Services\Sms\SmsSender;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +23,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // @content($course): dir + lang of the course's own language, for titles and lesson text.
+        Blade::directive('content', fn (string $course) => "<?php echo \\App\\Support\\ContentDir::attrs($course); ?>");
+
         // Dari and Pashto fall back to Persian ("fa") for package strings (Filament ships "fa" but not "prs"/"ps"), then English.
         $this->app['translator']->determineLocalesUsing(function (array $locales) {
             if (in_array($locales[0] ?? null, ['prs', 'ps'], true)) {

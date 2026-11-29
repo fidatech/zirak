@@ -72,10 +72,10 @@
                             <li @class(['flex items-center gap-3 py-3', 'border-t border-line' => $i])>
                                 <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-sm font-extrabold text-brand-600">{{ n($i + 1) }}</span>
                                 @if ($open)
-                                    <a href="{{ route('chapters.show', [$firstCourse, $lesson->chapter_id, 'learn', 'lesson' => $lesson->id]) }}" class="flex-1 font-semibold hover:text-brand-600">{{ $lesson->title }}</a>
+                                    <a href="{{ route('chapters.show', [$firstCourse, $lesson->chapter_id, 'learn', 'lesson' => $lesson->id]) }}" class="flex-1 font-semibold hover:text-brand-600"><bdi>{{ $lesson->title }}</bdi></a>
                                     <span class="text-xs font-bold text-brand-600">{{ __('app.levels.free_preview') }}</span><x-svg-icon name="play" :size="15" class="text-brand-600" />
                                 @else
-                                    <span class="flex-1 font-semibold">{{ $lesson->title }}</span><x-svg-icon name="lock" :size="15" class="text-muted" />
+                                    <span class="flex-1 font-semibold"><bdi>{{ $lesson->title }}</bdi></span><x-svg-icon name="lock" :size="15" class="text-muted" />
                                 @endif
                             </li>
                         @endforeach

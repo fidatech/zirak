@@ -38,7 +38,7 @@
             <h2 class="mb-3 font-extrabold">{{ __('app.report.my_courses') }}</h2>
             @forelse ($courses as $row)
                 <a href="{{ route('courses.show', $row['course']) }}" class="flex items-center gap-3 border-t border-slate-100 py-3 first:border-0">
-                    <span class="flex-1 font-bold">{{ $row['course']->title }}</span>
+                    <span class="flex-1 font-bold"><bdi>{{ $row['course']->title }}</bdi></span>
                     <x-progress :value="$row['state']['percent']" class="max-w-32" />
                     <span class="w-12 text-sm">{{ pct($row['state']['percent']) }}</span>
                 </a>

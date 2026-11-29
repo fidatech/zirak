@@ -15,9 +15,9 @@
     <div class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:gap-6">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
             <h3 class="text-base font-extrabold leading-snug text-ink sm:text-[17px]">
-                <a href="{{ route('courses.show', $course) }}" dir="auto" class="after:absolute after:inset-0 group-hover:text-brand-700">{{ $course->title }}</a>
+                <a href="{{ route('courses.show', $course) }}" dir="auto" class="after:absolute after:inset-0 group-hover:text-brand-700"><bdi>{{ $course->title }}</bdi></a>
             </h3>
-            @if ($course->subtitle)<p dir="auto" class="line-clamp-2 hidden text-sm leading-6 text-slate-600 sm:block">{{ $course->subtitle }}</p>@endif
+            @if ($course->subtitle)<p dir="auto" class="line-clamp-2 hidden text-sm leading-6 text-slate-600 sm:block"><bdi>{{ $course->subtitle }}</bdi></p>@endif
             <div class="truncate text-xs text-muted">{{ __('app.courseui.by', ['name' => $by]) }}</div>
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
                 @if ($minutes)<span>{{ duration($minutes) }}</span><span aria-hidden="true">{{ sep() }}</span>@endif

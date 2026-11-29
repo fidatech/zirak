@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Support\LocalAvatarProvider;
 use App\Http\Middleware\UseEnglish;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -19,6 +20,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -33,6 +35,9 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('Zirak Admin')
             ->sidebarCollapsibleOnDesktop()
             ->maxContentWidth('full')
+            ->navigationGroups(['Teaching', 'Sales', 'People', 'Site'])
+            // Same font as the site, served from public/build (no Google/Bunny fonts download; reads Dari and Pashto well).
+            ->font('Vazirmatn Variable', url: fn () => Vite::asset('resources/css/teach-font.css'), provider: LocalFontProvider::class)
             ->favicon('/icons/icon-192.png')
             // Lesson video uploads (tus → Bunny Stream). Only the panels load this script.
             ->renderHook(PanelsRenderHook::BODY_END, fn () => Blade::render("@vite('resources/js/video-upload.js')"))

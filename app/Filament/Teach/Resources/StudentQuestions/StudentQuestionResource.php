@@ -6,10 +6,14 @@ use App\Filament\Resources\StudentQuestions\StudentQuestionResource as AdminQues
 use App\Filament\Teach\Resources\StudentQuestions\Pages\ListStudentQuestions;
 use App\Models\TutorMessage;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /** Questions students sent to a teacher from the AI tutor, for this teacher's courses only. */
 class StudentQuestionResource extends AdminQuestions
 {
+    // The teacher menu is short: no groups.
+    protected static string|UnitEnum|null $navigationGroup = null;
+
     protected static ?int $navigationSort = 2;
 
     public static function getEloquentQuery(): Builder

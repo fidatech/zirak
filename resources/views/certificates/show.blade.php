@@ -10,7 +10,7 @@
                 <div class="text-3xl font-extrabold md:text-4xl">{{ $certificate->type->label() }}</div>
                 <div class="mt-4 text-slate-600">{{ __('app.cert.given_to') }}</div>
                 <div class="border-b-2 border-slate-200 px-10 pb-1 text-3xl font-bold">{{ $certificate->name_on_certificate }}</div>
-                <div class="text-slate-700">{{ __('app.cert.for_course') }} <strong>{{ $certificate->course->title }}</strong></div>
+                <div class="text-slate-700">{{ __('app.cert.for_course') }} <strong><bdi>{{ $certificate->course->title }}</bdi></strong></div>
                 <div class="text-sm text-slate-600">
                     @if ($certificate->score !== null){{ __('app.cert.score') }}: {{ pct($certificate->score) }}{{ sep() }}@endif{{ __('app.cert.date') }}: {{ $certificate->issued_at->translatedFormat('j F Y') }}
                 </div>

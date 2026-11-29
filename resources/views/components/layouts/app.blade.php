@@ -37,6 +37,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-ground font-sans text-slate-900 antialiased">
+<a href="#main" class="skip-link">{{ __('app.nav.skip') }}</a>
 @php
     $user = auth()->user();
     $items = $user
@@ -59,15 +60,15 @@
         <span class="bg-brand-gradient flex h-10 w-10 items-center justify-center rounded-xl text-lg font-black text-white shadow-soft">{{ mb_substr(__('app.brand'), 0, 1) }}</span>
         <span class="flex flex-col leading-tight"><span class="text-xl font-black">{{ __('app.brand') }}</span><span class="text-[11px] text-slate-500">{{ __('app.landing.badge') }}</span></span>
     </a>
-    <nav class="flex flex-1 flex-col gap-5 overflow-y-auto">
+    <nav class="flex flex-1 flex-col gap-5 overflow-y-auto" aria-label="{{ __('app.nav.menu') }}">
         @foreach ($groups as $groupLabel => $links)
             <div class="flex flex-col gap-1">
-                <div class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ __($groupLabel) }}</div>
+                <div class="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{{ __($groupLabel) }}</div>
                 @foreach ($links as [$route, $icon, $label])
                     @php($active = $isActive($route))
-                    <a href="{{ route($route) }}" @class(['relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition',
+                    <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif @class(['relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] transition',
                         'bg-white font-bold text-brand-700 shadow-soft ring-1 ring-slate-100' => $active,
-                        'text-slate-600 hover:bg-white/70 hover:text-slate-900' => ! $active])>
+                        'text-slate-700 hover:bg-white/70 hover:text-slate-900' => ! $active])>
                         @if ($active)<span class="bg-brand-gradient absolute inset-y-2 start-0 w-1 rounded-full"></span>@endif
                         <x-svg-icon :name="$icon" :size="20" />{{ __('app.'.$label) }}
                     </a>
@@ -76,7 +77,7 @@
         @endforeach
         @if ($user)
             <div class="flex flex-col gap-1">
-                <div class="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ __('app.nav.group_more') }}</div>
+                <div class="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{{ __('app.nav.group_more') }}</div>
                 @if ($user->isTeacher())
                     <a href="/teach" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-slate-600 hover:bg-white/70"><x-svg-icon name="pencil" :size="20" />{{ __('app.teach.open_area') }}</a>
                 @else
@@ -132,7 +133,7 @@
 </header>
 @endunless
 
-<main id="main" @class(['pb-24 lg:pb-10' => ! $landing, 'pb-16 lg:pb-0' => $landing, 'lg:ps-64' => ! $bare && ! $landing])>
+<main id="main" tabindex="-1" @class(['pb-24 lg:pb-10' => ! $landing, 'pb-16 lg:pb-0' => $landing, 'lg:ps-64' => ! $bare && ! $landing])>
     <div x-data="connection" x-show="! online" x-cloak role="status" class="flex items-center gap-2 bg-slate-800 px-4 py-2 text-sm text-white">
         <x-svg-icon name="cloud-off" :size="16" />{{ __('app.offline.bar') }}
     </div>
@@ -145,10 +146,10 @@
 </main>
 
 @unless ($bare)
-<nav class="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style="grid-template-columns: repeat({{ count($items) }}, minmax(0, 1fr))">
+<nav aria-label="{{ __('app.nav.menu') }}" class="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style="grid-template-columns: repeat({{ count($items) }}, minmax(0, 1fr))">
     @foreach ($items as [$route, $icon, $label])
         @php($active = request()->routeIs($route) || ($route === 'catalog' && request()->routeIs('catalog.*', 'courses.*', 'chapters.*')))
-        <a href="{{ route($route) }}" @class(['flex flex-col items-center gap-0.5 py-2 text-[11.5px]', 'font-bold text-brand-600' => $active, 'text-slate-500' => ! $active])>
+        <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif @class(['flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 text-xs', 'font-bold text-brand-700' => $active, 'font-medium text-slate-600' => ! $active])>
             <span @class(['flex h-8 w-12 items-center justify-center rounded-full', 'bg-brand-100' => $active])><x-svg-icon :name="$icon" :size="22" /></span>{{ __('app.'.$label) }}
         </a>
     @endforeach

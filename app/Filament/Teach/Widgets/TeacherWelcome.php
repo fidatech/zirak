@@ -23,9 +23,9 @@ class TeacherWelcome extends Widget
         return [
             'name' => $teacher->publicName(),
             'items' => [
-                ['label' => __('teach.dash.new_course'), 'count' => null, 'url' => CourseResource::getUrl('create'), 'icon' => '➕'],
-                ['label' => __('teach.dash.questions_waiting'), 'count' => TutorMessage::waitingForTeacher()->whereHas('course', fn ($q) => $q->where('teacher_id', $teacher->id))->count(), 'url' => StudentQuestionResource::getUrl('index'), 'icon' => '💬'],
-                ['label' => __('teach.dash.in_review'), 'count' => $teacher->taughtCourses()->where('status', CourseStatus::Review)->count(), 'url' => CourseResource::getUrl('index'), 'icon' => '📝'],
+                ['label' => __('teach.dash.new_course'), 'count' => null, 'url' => CourseResource::getUrl('create'), 'icon' => 'heroicon-m-plus'],
+                ['label' => __('teach.dash.questions_waiting'), 'count' => TutorMessage::waitingForTeacher()->whereHas('course', fn ($q) => $q->where('teacher_id', $teacher->id))->count(), 'url' => StudentQuestionResource::getUrl('index'), 'icon' => 'heroicon-m-chat-bubble-left-right'],
+                ['label' => __('teach.dash.in_review'), 'count' => $teacher->taughtCourses()->where('status', CourseStatus::Review)->count(), 'url' => CourseResource::getUrl('index'), 'icon' => 'heroicon-m-document-check'],
             ],
         ];
     }

@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Throwable;
+use UnitEnum;
 
 /** Admin → Settings: payment, video, AI tutor and Telegram keys, stored encrypted in the database. */
 class Settings extends Page
@@ -32,6 +33,8 @@ class Settings extends Page
     protected static ?string $navigationLabel = 'Settings';
 
     protected static ?string $title = 'Settings';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Site';
 
     protected static ?int $navigationSort = 100;
 
