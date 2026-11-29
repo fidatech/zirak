@@ -3,7 +3,7 @@
 @php($nextChapter = $chapters->get($chapterIndex + 1))
 <x-layouts.app :title="$chapter->title">
     <div class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 md:flex-row md:items-center lg:px-8">
+        <div class="wrap flex flex-col gap-3 py-3 md:flex-row md:items-center">
             <div class="flex flex-1 items-center gap-3">
                 <a href="{{ route('courses.show', $course) }}" aria-label="{{ __('app.back') }}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700"><x-svg-icon name="back" :size="18" /></a>
                 <div class="min-w-0">
@@ -46,7 +46,7 @@
 
     @unless ($enrolled)
         <div class="bg-brand-gradient text-white">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 lg:px-8">
+            <div class="wrap flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                 <span class="flex items-center gap-2 font-bold"><x-svg-icon name="play" :size="18" />{{ __('app.preview.banner_title') }}</span>
                 <span class="text-sm text-white/90">{{ __('app.preview.banner_text', ['count' => n($lessonTotal)]) }}</span>
                 <a href="{{ route('courses.show', $course) }}#buy" class="ms-auto rounded-xl bg-white px-4 py-2 text-sm font-bold text-brand-700 shadow-sm">{{ $course->is_free ? __('app.course.enroll_free') : __('app.preview.unlock', ['price' => afn($course->price_afn)]) }}</a>
@@ -54,7 +54,7 @@
         </div>
     @endunless
 
-    <div class="mx-auto max-w-6xl px-4 py-5 lg:px-8">
+    <div class="wrap py-5">
         @if ($tab === 'learn')
             <div class="flex flex-col gap-5 lg:flex-row lg:items-start">
                 <div class="flex min-w-0 flex-1 flex-col gap-4">

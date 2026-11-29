@@ -67,7 +67,7 @@
         </section>
     @endif
 
-    <section class="mx-auto max-w-6xl px-5 py-14">
+    <section class="wrap section-y">
         <h2 class="mb-8 text-center text-2xl font-black sm:text-3xl">{{ __('app.cert.v_where_title') }}</h2>
         <div class="grid gap-6 sm:grid-cols-3">
             @foreach (['award', 'search', 'check'] as $i => $icon)
@@ -81,7 +81,7 @@
     </section>
 
     <section class="bg-brand-50">
-        <div class="mx-auto flex max-w-6xl flex-col items-start gap-5 px-5 py-12 md:flex-row md:items-center">
+        <div class="wrap flex flex-col items-start gap-5 section-y md:flex-row md:items-center">
             <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-600"><x-svg-icon name="award" :size="28" /></span>
             <div class="min-w-0 flex-1">
                 <h2 class="text-2xl font-black">{{ __('app.cert.v_about_title') }}</h2>

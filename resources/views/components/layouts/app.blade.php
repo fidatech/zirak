@@ -137,7 +137,7 @@
         <x-svg-icon name="cloud-off" :size="16" />{{ __('app.offline.bar') }}
     </div>
     @if (session('status'))
-        <div class="no-print mx-auto mt-4 max-w-5xl px-4">
+        <div class="wrap no-print mt-4">
             <div class="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-900" role="status">{{ session('status') }}</div>
         </div>
     @endif

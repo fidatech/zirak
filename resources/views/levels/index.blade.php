@@ -1,6 +1,6 @@
 <x-public-page :title="__('app.levels.page_title')">
     <section class="bg-brand-600 text-white">
-        <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-[1.2fr_1fr] lg:py-16">
+        <div class="wrap grid items-center gap-10 section-y lg:grid-cols-[1.2fr_1fr] lg:py-16">
             <div class="flex flex-col gap-4">
                 <span class="self-start rounded-lg bg-accent-400 px-3 py-1.5 text-sm font-extrabold text-accent-900">{{ __('app.levels.kicker') }}</span>
                 <h1 class="text-3xl font-black leading-tight sm:text-5xl">{{ __('app.levels.title', ['count' => n($levels->count())]) }}</h1>
@@ -10,7 +10,7 @@
         </div>
     </section>
     <section id="levels" class="scroll-mt-24 bg-brand-50">
-        <div class="mx-auto max-w-6xl px-5 py-12">
+        <div class="wrap section-y">
             @if ($recommended)
                 <div class="mb-6 flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 ring-2 ring-accent-400">
                     <span class="rounded-md bg-accent-400 px-2 py-0.5 text-xs font-extrabold text-accent-900">{{ __('app.levels.recommended') }}</span>

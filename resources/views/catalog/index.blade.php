@@ -7,7 +7,7 @@
 <x-public-page :title="$category?->name() ?? __('app.catalog.title')">
     {{-- Title area --}}
     <section class="border-b border-line bg-white">
-        <div class="mx-auto max-w-6xl px-5 pb-6 pt-6">
+        <div class="wrap pb-6 pt-6">
             <nav class="mb-3 flex flex-wrap items-center gap-1.5 text-sm font-semibold text-brand-700" aria-label="Breadcrumb">
                 <a href="{{ route('home') }}" class="hover:underline">{{ __('app.nav.home') }}</a>
                 <x-svg-icon name="forward" :size="13" class="text-muted rtl:rotate-180" />
@@ -41,7 +41,7 @@
     </section>
 
     <div class="bg-white" x-data="{ filters: window.innerWidth >= 1024 }">
-        <div class="mx-auto max-w-6xl px-5 py-6">
+        <div class="wrap py-6">
             @if ($planOn)
                 <div class="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-brand-50 px-4 py-3 text-sm">
                     <x-svg-icon name="sparkle" :size="18" class="text-brand-600" />

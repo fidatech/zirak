@@ -4,7 +4,7 @@
 <x-public-page :title="$course->title">
     {{-- ================= Dark header (Udemy-style) ================= --}}
     <section class="relative overflow-hidden bg-ink text-white {{ $guestTop }} pb-10 {{ auth()->check() ? 'lg:min-h-[20rem]' : 'lg:min-h-[27rem]' }}">
-        <div class="relative mx-auto flex max-w-6xl flex-col gap-3 px-5 lg:pe-[24rem]">
+        <div class="wrap relative flex flex-col gap-3 lg:pe-[24rem]">
             <nav class="flex flex-wrap items-center gap-2 text-sm font-semibold text-brand-200">
                 <a href="{{ route('catalog') }}" class="hover:text-white">{{ __('app.nav.courses') }}</a><span class="opacity-50">/</span>
                 <a href="{{ route('catalog.category', $course->category) }}" class="hover:text-white">{{ $course->category->name() }}</a>
@@ -35,7 +35,7 @@
         </div>
     </section>
 
-    <div class="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-8 lg:flex-row-reverse lg:items-start">
+    <div class="wrap flex flex-col gap-8 py-8 lg:flex-row-reverse lg:items-start">
         {{-- ================= Sticky side card ================= --}}
         <aside class="flex w-full flex-col gap-4 lg:sticky lg:top-24 lg:-mt-64 lg:w-[22rem] lg:shrink-0">
             @if ($enrolled)
@@ -219,7 +219,7 @@
 
     @if ($related->isNotEmpty())
         <section class="border-t border-slate-200/70 bg-white">
-            <div class="mx-auto max-w-6xl px-5 py-12">
+            <div class="wrap section-y">
                 <h2 class="mb-6 text-2xl font-black">{{ __('app.courseui.related', ['category' => $course->category->name()]) }}</h2>
                 <div class="grid grid-cols-2 gap-3 md:grid-cols-4 lg:gap-5">
                     @foreach ($related as $item)

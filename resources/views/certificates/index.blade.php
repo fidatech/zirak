@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('app.cert.mine')">
-    <div class="mx-auto flex max-w-4xl flex-col gap-4 px-4 py-6 lg:px-8">
+    <div class="wrap flex flex-col gap-4 py-6">
         <h1 class="text-2xl font-extrabold">{{ __('app.cert.mine') }}</h1>
         @forelse ($certificates as $certificate)
             <a href="{{ route('certificates.show', $certificate) }}" class="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4">

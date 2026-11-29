@@ -11,7 +11,7 @@
 @endphp
 <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-bold focus:text-brand-700 focus:shadow-soft">{{ __('app.nav.skip') }}</a>
 <div class="no-print bg-brand-800 text-sm text-white">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 lg:px-6">
+    <div class="wrap flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
         @if ($planOn)
             <span class="rounded bg-accent-400 px-2 py-0.5 text-xs font-extrabold text-accent-900">{{ __('app.home2.new') }}</span>
             <span class="min-w-0 flex-1">{{ __('app.home2.strip', ['price' => afn(config('zirak.subscription.price_afn')), 'days' => n(config('zirak.subscription.days'))]) }}
@@ -24,7 +24,7 @@
     </div>
 </div>
 <header x-data="{ menu: false, open: null }" @keydown.escape.window="menu = false; open = null" class="no-print sticky top-0 z-40 border-b border-line bg-white text-ink">
-    <div class="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 lg:px-6">
+    <div class="wrap flex items-center gap-2 py-3">
         <a href="{{ route('home') }}" class="me-1 flex shrink-0 items-center gap-2.5" aria-label="{{ __('app.brand') }}">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-xl font-black text-white">{{ mb_substr(__('app.brand'), 0, 1) }}</span>
             <span class="text-xl font-black">{{ __('app.brand') }}</span>
@@ -89,7 +89,7 @@
 
     {{-- Phone menu --}}
     <div id="site-menu" x-show="menu" x-cloak @click.outside="menu = false" class="max-h-[calc(100dvh-7rem)] overflow-y-auto border-t border-line bg-white lg:hidden">
-        <div class="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 text-[15px] font-semibold">
+        <div class="wrap flex flex-col gap-1 py-3 text-[15px] font-semibold">
             <form method="GET" action="{{ route('catalog') }}" role="search" class="mb-2 flex h-12 items-center rounded-full border border-slate-400 bg-ground px-4 md:hidden">
                 <x-svg-icon name="search" :size="18" class="shrink-0 text-muted" />
                 <input name="q" placeholder="{{ __('app.courseui.search_hint') }}" aria-label="{{ __('app.nav.search') }}" class="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-slate-500">

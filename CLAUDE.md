@@ -26,7 +26,7 @@ Progress: `Enrollment`, `LessonCompletion`, `PracticeAnswer`, `TestAttempt`. Com
 `ProgressService` computes chapter/course state (Learn → Practice → Test; test unlocks after lessons + practice; pass mark `config('zirak.pass_mark')`). `CertificateIssuer` issues once the course is complete.
 
 ## Rules
-1. **Mobile first, RTL first.** Use logical Tailwind classes (`ms-/me-/ps-/pe-/start-/end-`), never `ml-/mr-/left-/right-` for direction-dependent spacing. Check every page in `?lang=prs`, `?lang=ps` and `?lang=en`.
+1. **Mobile first, RTL first.** Use logical Tailwind classes (`ms-/me-/ps-/pe-/start-/end-`), never `ml-/mr-/left-/right-` for direction-dependent spacing. Check every page in `?lang=prs`, `?lang=ps` and `?lang=en`. Page sections use the `wrap` class for width and side spacing (header and footer included) and `section-y` for vertical spacing on public pages; do not set `max-w-*`/`px-*` on a page container (narrow forms and centred text blocks may keep their own `max-w-*`).
 2. **All UI text through `__('app.*')`** in `lang/{prs,ps,en}/app.php`; the three files must keep the same keys. Show numbers with `n()`, percentages with `pct()`, AFN with `afn()`.
 3. **Low data:** no autoplay, no heavy JS libraries, keep `public/build` small.
 4. **Money** is integers (AFN, or US cents). Access is granted only by `EnrollmentService::markPaid()` from a **verified** webhook, the demo gateway, a 100% coupon, or an admin "mark paid" — never from the browser return URL.
