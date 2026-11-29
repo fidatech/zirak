@@ -8,7 +8,7 @@
                 <a href="{{ route('courses.show', $course) }}" aria-label="{{ __('app.back') }}" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-700"><x-svg-icon name="back" :size="18" /></a>
                 <div class="min-w-0">
                     <div class="truncate text-xs text-slate-600">{{ $course->title }}{{ sep() }}{{ __('app.chapter.chapter_n', ['n' => n($chapterIndex + 1)]) }}</div>
-                    <div class="truncate font-extrabold">{{ $chapter->title }}</div>
+                    <div class="truncate font-extrabold"><bdi>{{ $chapter->title }}</bdi></div>
                 </div>
             </div>
             @if ($offline)
@@ -65,7 +65,7 @@
                             <p class="max-w-sm text-sm text-white/75">{{ __('app.preview.locked_text') }}</p>
                             <a href="{{ route('courses.show', $course) }}#buy" class="btn-primary mt-1 rounded-xl px-6 py-3 font-bold">{{ $course->is_free ? __('app.course.enroll_free') : __('app.preview.unlock', ['price' => afn($course->price_afn)]) }}</a>
                         </div>
-                        <h1 class="text-2xl font-extrabold">{{ $lesson->title }}</h1>
+                        <h1 class="max-w-3xl text-2xl font-extrabold leading-snug sm:text-[1.75rem]" @content($course)>{{ $lesson->title }}</h1>
                     @elseif ($lesson)
                         @if ($lesson->video_id && config('services.bunny.library_id') && data_saver())
                             <div class="aspect-video overflow-hidden rounded-2xl bg-slate-900" x-data="{ play: false }" data-video-saver>
@@ -88,9 +88,9 @@
                                 <span class="text-sm" style="color: {{ $dark }}">{{ __('app.chapter.video_soon') }}</span>
                             </div>
                         @endif
-                        <h1 class="text-2xl font-extrabold">{{ $lesson->title }}</h1>
+                        <h1 class="max-w-3xl text-2xl font-extrabold leading-snug sm:text-[1.75rem]" @content($course)>{{ $lesson->title }}</h1>
                         @if ($lesson->body)
-                            <div class="prose-lesson max-w-3xl text-[16px] leading-loose text-slate-800">{!! Str::markdown($lesson->body, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>
+                            <div class="prose-lesson" @content($course)>{!! Str::markdown($lesson->body, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}</div>
                         @endif
                         @if ($lesson->prompt)
                             <div class="max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white" x-data="copy">
@@ -104,7 +104,7 @@
                         @if ($lesson->task)
                             <div class="flex max-w-3xl gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
                                 <x-svg-icon name="pencil" class="mt-1 shrink-0" />
-                                <div class="leading-loose"><strong>{{ __('app.chapter.your_turn') }}</strong> {{ $lesson->task }}</div>
+                                <div class="min-w-0 flex-1 leading-loose"><strong class="block">{{ rtrim(__('app.chapter.your_turn'), ':： ') }}</strong><div @content($course)>{{ $lesson->task }}</div></div>
                             </div>
                         @endif
                         @if ($enrolled)
@@ -146,7 +146,7 @@
                         @foreach ($chapters as $ci => $c)
                             <a href="{{ route('chapters.show', [$course, $c]) }}" @class(['flex items-center gap-3 rounded-xl px-3 py-2 text-sm', 'bg-slate-50 font-bold text-ink' => $c->is($chapter), 'text-slate-700 hover:bg-slate-50' => ! $c->is($chapter)])>
                                 <span class="w-5 shrink-0 text-center text-slate-400">{{ n($ci + 1) }}</span>
-                                <span class="flex-1">{{ $c->title }}</span>
+                                <span class="flex-1"><bdi>{{ $c->title }}</bdi></span>
                                 <span class="text-xs text-slate-500">{{ n($c->lessons_count) }} {{ __('app.lessons') }}</span>
                             </a>
                         @endforeach
@@ -233,7 +233,7 @@
                         </div>
                         @foreach ($questions as $qi => $question)
                             <fieldset class="flex flex-col gap-2 border-t border-slate-100 pt-4">
-                                <legend class="mb-2 font-bold leading-loose">{{ n($qi + 1) }}. {{ $question->body }}</legend>
+                                <legend class="mb-2 font-bold leading-loose">{{ n($qi + 1) }}. <bdi>{{ $question->body }}</bdi></legend>
                                 @foreach ($question->options as $oi => $option)
                                     <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 has-checked:border-brand-600 has-checked:bg-brand-50">
                                         <input type="radio" name="answers[{{ $question->id }}]" value="{{ $oi }}" required class="accent-brand-600">

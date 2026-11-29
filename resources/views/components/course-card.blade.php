@@ -11,7 +11,7 @@
     </div>
     <div class="flex flex-1 flex-col gap-1.5 p-4">
         <div class="text-xs font-bold" style="color: {{ $dark }}">{{ $course->category->name() }}{{ sep() }}{{ $course->level->label() }}</div>
-        <div class="line-clamp-2 font-extrabold leading-relaxed text-ink group-hover:text-brand-700">{{ $course->title }}</div>
+        <div class="line-clamp-2 font-extrabold leading-relaxed text-ink group-hover:text-brand-700"><bdi>{{ $course->title }}</bdi></div>
         @if ($course->relationLoaded('teacher') && $course->teacher)
             <div class="truncate text-xs text-slate-500">{{ __('app.courseui.by', ['name' => $course->teacher->publicName()]) }}</div>
         @elseif ($course->instructor_name)

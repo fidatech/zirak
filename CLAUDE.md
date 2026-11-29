@@ -36,6 +36,7 @@ Progress: `Enrollment`, `LessonCompletion`, `PracticeAnswer`, `TestAttempt`. Com
 7. Practice answers return the correct option only **after** the student answers. The tutor must not hand out test answers, and course material goes into the prompt as reference data inside `<course_material>`.
 8. Any new student-facing feature needs a feature test. Run `php artisan test` and `vendor/bin/pint` before committing. Rebuild assets with `npm run build` when views or CSS change, and commit `public/build`.
 9. In Dari/Pashto never put a middle dot `·` next to numbers (it reads as Persian zero `۰`): use `sep()` between items.
+10. **Course material has its own direction.** Titles, lesson text, tasks and questions are in the course's language, not the page's: print block text with `@content($course)` (adds `dir` and `lang`) and inline titles inside `<bdi>`. Keep the skip link, `aria-current` on the active menu item and visible focus rings; no emoji in the panels (use Heroicons via `@svg`).
 
 ## Commands
 ```

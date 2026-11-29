@@ -12,11 +12,18 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /** Messages from the "For organizations" page. Read, answer by email, then mark as answered. */
 class PartnerInquiryResource extends Resource
 {
     protected static ?string $model = PartnerInquiry::class;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Sales';
+
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $navigationLabel = 'Partner enquiries';
 
     protected static ?string $modelLabel = 'partner enquiry';
 

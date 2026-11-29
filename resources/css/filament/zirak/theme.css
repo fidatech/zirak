@@ -24,13 +24,54 @@
 }
 
 /* Primary buttons: solid purple */
-.fi-btn.fi-color-primary:not(.fi-btn-outlined) { background: var(--zk-primary); border: 0; box-shadow: none; }
+.fi-btn.fi-color-primary:not(.fi-btn-outlined) { background: var(--zk-primary); border: 0; box-shadow: none; color: #fff; }
+.fi-btn.fi-color-primary:not(.fi-btn-outlined) .fi-icon { color: #fff; }
 .fi-btn.fi-color-primary:not(.fi-btn-outlined):hover { background: var(--zk-primary-dark); }
 
 /* Welcome banners on the dashboards */
 .zk-welcome {
     position: relative; overflow: hidden; border-radius: 1.25rem; padding: 1.5rem;
     background: #f5f3fb; outline: 1px solid #e7e0fa; }
-.zk-welcome-emoji { position: absolute; inset-inline-end: 1.5rem; bottom: -.5rem; font-size: 5.5rem; line-height: 1; }
 .zk-pill { display: inline-flex; align-items: center; gap: .5rem; border-radius: 99px; background: #fff; padding: .45rem .9rem; font-size: .875rem; font-weight: 700; box-shadow: 0 1px 2px rgb(29 27 44 / .06); }
 .zk-pill-count { display: inline-flex; min-width: 1.4rem; justify-content: center; border-radius: 99px; background: var(--zk-accent); color: #231a00; font-size: .75rem; font-weight: 800; padding: 0 .4rem; }
+.zk-pill-icon { width: 1.05rem; height: 1.05rem; color: var(--zk-primary); flex-shrink: 0; }
+.zk-pill { min-height: 2.5rem; }
+
+/* ---------- Typography: a little larger and easier to read than Filament's 14px default ---------- */
+.fi-body { font-size: .9375rem; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+.fi-header-heading { font-weight: 800; letter-spacing: -.01em; }
+.fi-section-header-heading { font-size: 1.0625rem; font-weight: 800; }
+.fi-sidebar-item-label { font-size: .9375rem; font-weight: 500; }
+.fi-sidebar-item.fi-active .fi-sidebar-item-label { font-weight: 700; }
+.fi-sidebar-group-label { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #5b5870; }
+.fi-fo-field-label-content { font-size: .9375rem; font-weight: 700; color: #1d1b2c; }
+.fi-input, .fi-select-input, .fi-fo-textarea textarea, .fi-fo-rich-editor .tiptap { font-size: 1rem; line-height: 1.7; }
+.fi-ta-text-item, .fi-ta-header-cell-label { font-size: .9375rem; }
+.fi-ta-header-cell-label { font-weight: 700; color: #3f3c52; }
+.fi-ta-text, .fi-wi-stats-overview-stat-value { font-variant-numeric: tabular-nums; }
+/* Helper text, descriptions and placeholders: dark enough to read (WCAG AA on white) */
+.fi-fo-field-wrp-helper-text, .fi-section-header-description, .fi-ta-text-item-description, .fi-wi-stats-overview-stat-description { color: #55526a; font-size: .875rem; line-height: 1.6; }
+.fi-input::placeholder, .fi-fo-textarea textarea::placeholder { color: #6f6c85; opacity: 1; }
+
+/* Dari and Pashto typed into an English panel (and the reverse): each line takes the direction of its own text */
+.fi-input, .fi-fo-textarea textarea, .fi-fo-rich-editor .tiptap p { unicode-bidi: plaintext; text-align: start; }
+/* In tables and badges only the order of the words changes; the column keeps the panel's own alignment */
+.fi-ta-text-item, .fi-badge { unicode-bidi: plaintext; }
+[dir="ltr"] .fi-ta-text-item { text-align: left; }
+[dir="rtl"] .fi-ta-text-item { text-align: right; }
+
+/* ---------- Comfortable targets and visible keyboard focus ---------- */
+.fi-sidebar-item-btn { min-height: 2.75rem; }
+.fi-icon-btn { min-height: 2.5rem; min-width: 2.5rem; }
+.fi-ta-actions .fi-link { padding-block: .5rem; }
+.fi-ta-row { transition: background-color .12s; }
+.fi-ta-row:hover { background: #faf9fd; }
+.fi-ta-cell { padding-block: .15rem; }
+:is(.fi-btn, .fi-link, .fi-icon-btn, .fi-sidebar-item-btn, .fi-tabs-item, .fi-dropdown-list-item, .zk-pill, a, summary):focus-visible {
+    outline: 3px solid var(--zk-accent); outline-offset: 2px; border-radius: .5rem;
+}
+.fi-input-wrp:focus-within { box-shadow: 0 0 0 2px var(--zk-primary); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

@@ -31,7 +31,7 @@
                         </div>
                         <div>
                             <div class="text-sm text-muted">{{ __('app.cert.for_course') }}</div>
-                            <div class="mt-1 text-lg font-extrabold text-ink" dir="auto">{{ $certificate->course->title }}</div>
+                            <div class="mt-1 text-lg font-extrabold text-ink" dir="auto"><bdi>{{ $certificate->course->title }}</bdi></div>
                         </div>
                         <dl class="grid gap-4 border-t border-line pt-5 sm:grid-cols-3">
                             <div><dt class="text-xs font-bold uppercase tracking-wider text-muted">{{ __('app.cert.v_issued') }}</dt><dd class="mt-1 font-bold text-ink">{{ n($certificate->issued_at->translatedFormat('j F Y')) }}</dd></div>

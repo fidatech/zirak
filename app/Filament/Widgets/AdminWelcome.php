@@ -22,10 +22,10 @@ class AdminWelcome extends Widget
         return [
             'name' => auth()->user()->name ?: 'Admin',
             'items' => [
-                ['label' => 'Courses to review', 'count' => Course::where('status', 'review')->count(), 'url' => '/admin/courses?tableFilters[status][value]=review', 'icon' => '📝'],
-                ['label' => 'Teacher applications', 'count' => TeacherApplication::where('status', 'pending')->count(), 'url' => '/admin/teacher-applications', 'icon' => '🧑‍🏫'],
-                ['label' => 'Student questions', 'count' => TutorMessage::waitingForTeacher()->count(), 'url' => '/admin/student-questions', 'icon' => '💬'],
-                ['label' => 'Videos that failed', 'count' => Lesson::where('video_status', 'failed')->count(), 'url' => '/admin/courses', 'icon' => '🎬'],
+                ['label' => 'Courses to review', 'count' => Course::where('status', 'review')->count(), 'url' => '/admin/courses?tableFilters[status][value]=review', 'icon' => 'heroicon-m-document-check'],
+                ['label' => 'Teacher applications', 'count' => TeacherApplication::where('status', 'pending')->count(), 'url' => '/admin/teacher-applications', 'icon' => 'heroicon-m-academic-cap'],
+                ['label' => 'Student questions', 'count' => TutorMessage::waitingForTeacher()->count(), 'url' => '/admin/student-questions', 'icon' => 'heroicon-m-chat-bubble-left-right'],
+                ['label' => 'Videos that failed', 'count' => Lesson::where('video_status', 'failed')->count(), 'url' => '/admin/courses', 'icon' => 'heroicon-m-video-camera-slash'],
             ],
         ];
     }

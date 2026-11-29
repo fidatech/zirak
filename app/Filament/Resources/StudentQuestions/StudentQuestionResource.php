@@ -16,11 +16,16 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use UnitEnum;
 
 /** Questions students sent to the course teacher from the AI tutor. */
 class StudentQuestionResource extends Resource
 {
     protected static ?string $model = TutorMessage::class;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Teaching';
+
+    protected static ?int $navigationSort = 5;
 
     public static function getModelLabel(): string
     {

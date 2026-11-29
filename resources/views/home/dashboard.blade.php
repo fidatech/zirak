@@ -58,7 +58,7 @@
                                 <x-subject-art :category="$next['course']->category" :size="64" />
                             </div>
                             <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-                                <div class="text-lg font-black leading-snug">{{ $next['course']->title }}</div>
+                                <div class="text-lg font-black leading-snug"><bdi>{{ $next['course']->title }}</bdi></div>
                                 <div class="text-sm text-slate-600">{{ $step['chapter']->title }}</div>
                                 <div class="flex items-center gap-2 text-xs font-semibold text-brand-700"><x-svg-icon name="sparkle" :size="14" />{{ __('app.dash.step_label', ['step' => __('app.chapter.'.$step['tab'])]) }}</div>
                                 <div class="flex items-center gap-2"><x-progress :value="$next['state']['percent']" class="max-w-xs" /><span class="text-xs font-bold text-slate-500">{{ pct($next['state']['percent']) }}</span></div>
@@ -83,7 +83,7 @@
                                 <a href="{{ route('courses.show', $row['course']) }}" class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" style="background: {{ $soft }}"><x-subject-art :category="$row['course']->category" :size="32" /></span>
                                     <div class="min-w-0 flex-1">
-                                        <div class="truncate font-bold">{{ $row['course']->title }}</div>
+                                        <div class="truncate font-bold"><bdi>{{ $row['course']->title }}</bdi></div>
                                         <div class="mt-1.5 flex items-center gap-2"><x-progress :value="$row['state']['percent']" class="max-w-48" /><span class="text-xs font-bold text-slate-500">{{ pct($row['state']['percent']) }}</span></div>
                                     </div>
                                     <x-svg-icon name="forward" :size="18" class="text-slate-300" />

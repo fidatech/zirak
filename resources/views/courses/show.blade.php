@@ -13,8 +13,8 @@
                 @if ($course->is_featured)<span class="rounded-full bg-amber-300 px-3 py-0.5 text-xs font-black text-amber-950">★ {{ __('app.courseui.pick') }}</span>@endif
                 @if ($enrolled)<span class="rounded-full bg-emerald-400/20 px-3 py-0.5 text-xs font-bold text-emerald-200">✓ {{ __('app.courseui.enrolled') }}</span>@endif
             </div>
-            <h1 class="text-3xl font-black leading-[1.4] sm:text-4xl">{{ $course->title }}</h1>
-            @if ($course->subtitle)<p class="text-lg leading-8 text-slate-300">{{ $course->subtitle }}</p>@endif
+            <h1 class="text-3xl font-black leading-[1.4] sm:text-4xl"><bdi>{{ $course->title }}</bdi></h1>
+            @if ($course->subtitle)<p class="text-lg leading-8 text-slate-300"><bdi>{{ $course->subtitle }}</bdi></p>@endif
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-300">
                 <span class="flex items-center gap-1.5"><x-svg-icon name="chart" :size="16" />{{ $course->level->label() }}</span>
                 <span class="flex items-center gap-1.5"><x-svg-icon name="globe" :size="16" />{{ $course->languageLabel() }}</span>
@@ -116,7 +116,7 @@
                                 <div @class(['text-xs font-bold', 'text-green-700' => $s['complete'], 'text-brand-600' => $isCurrent && ! $s['complete'], 'text-slate-500' => ! $isCurrent && ! $s['complete']])>
                                     {{ __('app.chapter.chapter_n', ['n' => n($i + 1)]) }}@if($s['complete']){{ sep() }}{{ __('app.chapter.done') }}@elseif($isCurrent){{ sep() }}{{ __('app.chapter.in_progress') }}@endif
                                 </div>
-                                <div class="text-lg font-extrabold">{{ $chapter->title }}</div>
+                                <div class="text-lg font-extrabold"><bdi>{{ $chapter->title }}</bdi></div>
                             </div>
                             <span class="text-sm text-slate-500">{{ n($s['lessons_total']) }} {{ __('app.lessons') }}</span>
                         </div>
@@ -172,9 +172,9 @@
                                     <div class="flex items-center gap-3 border-t border-slate-100 px-5 py-3 text-sm">
                                         <x-svg-icon :name="$lesson->video_id ? 'play' : 'book'" :size="16" class="shrink-0 text-slate-400" />
                                         @if ($enrolled || in_array($lesson->id, $previewIds))
-                                            <a href="{{ route('chapters.show', [$course, $chapter, 'learn', 'lesson' => $lesson->id]) }}" class="flex-1 hover:text-brand-600">{{ $lesson->title }}</a>
+                                            <a href="{{ route('chapters.show', [$course, $chapter, 'learn', 'lesson' => $lesson->id]) }}" class="flex-1 hover:text-brand-600"><bdi>{{ $lesson->title }}</bdi></a>
                                         @else
-                                            <span class="flex-1">{{ $lesson->title }}</span>
+                                            <span class="flex-1"><bdi>{{ $lesson->title }}</bdi></span>
                                         @endif
                                         @if ($enrolled || in_array($lesson->id, $previewIds))
                                             <a href="{{ route('chapters.show', [$course, $chapter, 'learn', 'lesson' => $lesson->id]) }}" class="font-bold text-brand-600 underline-offset-4 hover:underline">{{ $enrolled ? __('app.preview.open') : __('app.course.preview') }}</a>

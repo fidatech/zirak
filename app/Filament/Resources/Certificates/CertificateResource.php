@@ -11,6 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use UnitEnum;
 
 class CertificateResource extends Resource
 {
@@ -20,6 +21,10 @@ class CertificateResource extends Resource
     }
 
     protected static ?string $model = Certificate::class;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Teaching';
+
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCheckBadge;
 

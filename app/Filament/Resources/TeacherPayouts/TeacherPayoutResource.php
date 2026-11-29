@@ -16,11 +16,16 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /** Money paid out to teachers. Recording a payout lowers the teacher's balance; it does not send money. */
 class TeacherPayoutResource extends Resource
 {
     protected static ?string $model = TeacherPayout::class;
+
+    protected static string|UnitEnum|null $navigationGroup = 'People';
+
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $modelLabel = 'teacher payout';
 

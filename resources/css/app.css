@@ -55,7 +55,18 @@ summary::-webkit-details-marker { display: none; }
 html { -webkit-tap-highlight-color: transparent; }
 body { line-height: 1.7; }
 
-.prose-lesson p { margin: 0 0 1rem; }
+/* Lesson text: a comfortable reading size and line length on phones and desktops, in both scripts */
+.prose-lesson { max-width: 48rem; font-size: 1.0625rem; line-height: 1.95; color: #1D1B2C; text-align: start; overflow-wrap: anywhere; }
+@media (width >= 40rem) { .prose-lesson { font-size: 1.125rem; } }
+.prose-lesson[dir="ltr"] { line-height: 1.75; }
+.prose-lesson p { margin: 0 0 1.1rem; }
+.prose-lesson h2 { font-size: 1.35em; line-height: 1.5; }
+.prose-lesson h3 { font-size: 1.15em; line-height: 1.5; }
+.prose-lesson li { margin-bottom: .35rem; }
+.prose-lesson ol { list-style: decimal; }
+.prose-lesson a { color: #4B2A99; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.prose-lesson strong { font-weight: 800; }
+.prose-lesson blockquote { border-inline-start: 4px solid #FFC83D; padding-inline-start: 1rem; margin: 0 0 1.1rem; color: #3F3C52; }
 .prose-lesson h2, .prose-lesson h3 { font-weight: 800; margin: 1.25rem 0 .5rem; }
 .prose-lesson ul, .prose-lesson ol { padding-inline-start: 1.25rem; margin-bottom: 1rem; list-style: disc; }
 .prose-lesson code { background: #F1F5F9; padding: 0 .25rem; border-radius: .25rem; direction: ltr; unicode-bidi: embed; }
@@ -81,4 +92,12 @@ body { line-height: 1.7; }
     @media (width >= 64rem) {
         padding-block: 4rem;
     }
+}
+
+/* Skip link: first thing a keyboard or screen-reader user reaches */
+.skip-link { position: absolute; inset-inline-start: .75rem; top: -4rem; z-index: 100; border-radius: .75rem; background: #1D1B2C; color: #fff; padding: .75rem 1rem; font-weight: 800; }
+.skip-link:focus { top: .75rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

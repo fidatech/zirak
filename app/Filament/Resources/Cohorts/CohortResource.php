@@ -20,11 +20,18 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /** Sponsored groups: a partner pays, learners join with the code, the partner follows the report link. */
 class CohortResource extends Resource
 {
     protected static ?string $model = Cohort::class;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Sales';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $navigationLabel = 'Sponsored cohorts';
 
     protected static ?string $modelLabel = 'sponsored cohort';
 

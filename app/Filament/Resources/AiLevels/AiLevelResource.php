@@ -23,11 +23,18 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use UnitEnum;
 
 /** The AI path shown on the home page and /levels: Level 1 → 5, in three languages. */
 class AiLevelResource extends Resource
 {
     protected static ?string $model = AiLevel::class;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Teaching';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $navigationLabel = 'AI levels';
 
     protected static ?string $modelLabel = 'AI level';
 
@@ -36,8 +43,6 @@ class AiLevelResource extends Resource
     protected static ?string $slug = 'ai-levels';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
-
-    protected static ?int $navigationSort = 1;
 
     public static function form(Schema $schema): Schema
     {

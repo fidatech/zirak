@@ -18,6 +18,8 @@ return [
     'questions' => 'questions',
 
     'nav' => [
+        'skip' => 'Skip to content',
+        'menu' => 'Main menu',
         'search' => 'Search courses',
         'all_courses' => 'All courses',
         'all_levels' => 'See all levels',
