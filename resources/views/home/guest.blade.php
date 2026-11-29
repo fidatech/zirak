@@ -10,7 +10,7 @@
 
     {{-- ================= HERO ================= --}}
     <section class="bg-brand-600 text-white">
-        <div class="mx-auto grid max-w-6xl items-center gap-10 px-5 py-12 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 lg:grid-cols-[1.15fr_1fr] lg:gap-14 lg:py-16">
             <div class="flex flex-col gap-5">
                 <span class="self-start rounded-lg bg-accent-400 px-3 py-1.5 text-sm font-extrabold text-accent-900">{{ __('app.home2.badge') }}</span>
                 <h1 class="text-4xl font-black leading-[1.15] sm:text-5xl lg:text-[3.4rem]">{{ __('app.home2.h1', ['max' => n(max(1, $levels->max('number') ?? 5))]) }}</h1>
@@ -31,7 +31,7 @@
     {{-- ================= THE LEVELS ================= --}}
     @if ($levels->isNotEmpty())
         <section id="levels" class="scroll-mt-24 bg-brand-50">
-            <div class="mx-auto max-w-6xl px-5 py-14 lg:py-16">
+            <div class="mx-auto max-w-[96rem] px-5 py-14 lg:px-8 lg:py-16">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div class="max-w-2xl">
                         <div class="mb-2 text-sm font-extrabold uppercase tracking-wider text-brand-600">{{ __('app.levels.kicker') }}</div>
@@ -41,13 +41,13 @@
                     <a href="{{ route('levels') }}" class="btn-outline rounded-xl px-5 py-3 font-bold">{{ __('app.levels.compare') }}</a>
                 </div>
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                    @foreach ($levels as $level)<x-level-card :level="$level" />@endforeach
+                    @foreach ($levels as $level)<x-level-card :level="$level" :connect="! $loop->last" />@endforeach
                 </div>
             </div>
         </section>
 
         {{-- ================= INSIDE LEVEL 1 ================= --}}
-        <section class="mx-auto grid max-w-6xl items-start gap-10 px-5 py-14 lg:grid-cols-2 lg:py-16">
+        <section class="mx-auto grid max-w-7xl items-start gap-10 px-5 py-14 lg:grid-cols-2 lg:py-16">
             <div class="flex flex-col gap-4">
                 <div class="text-sm font-extrabold uppercase tracking-wider text-brand-600">{{ __('app.levels.level_n', ['n' => n($first->number)]) }}{{ sep() }}{{ $first->text('title') }}</div>
                 <h2 class="text-3xl font-black leading-tight">{{ __('app.levels.inside_title') }}</h2>
@@ -98,7 +98,7 @@
 
     {{-- ================= HOW EVERY CLASS WORKS ================= --}}
     <section class="border-t border-line">
-        <div class="mx-auto max-w-6xl px-5 py-14 lg:py-16">
+        <div class="mx-auto max-w-7xl px-5 py-14 lg:py-16">
             <h2 class="mb-8 text-3xl font-black">{{ __('app.home2.how_title') }}</h2>
             <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ([['play', '#E7E0FA'], ['pencil', '#FFF3CC'], ['chart', '#DDE9FB'], ['award', '#E1F3E8']] as $i => [$icon, $tint])
@@ -114,7 +114,7 @@
 
     {{-- ================= MARKETPLACE ================= --}}
     <section class="bg-brand-50">
-        <div class="mx-auto max-w-6xl px-5 py-14 lg:py-16">
+        <div class="mx-auto max-w-7xl px-5 py-14 lg:py-16">
             <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
                 <div class="max-w-2xl">
                     <h2 class="text-3xl font-black">{{ __('app.home2.market_title') }}</h2>
@@ -141,7 +141,7 @@
 
     {{-- ================= WHY ZIRAK ================= --}}
     <section id="why" class="border-t border-line bg-ground">
-        <div class="mx-auto max-w-6xl px-5 py-14 lg:py-16">
+        <div class="mx-auto max-w-7xl px-5 py-14 lg:py-16">
             <div class="mb-9 max-w-2xl">
                 <div class="mb-2 text-sm font-extrabold uppercase tracking-wider text-brand-600">{{ __('app.home2.why_kicker') }}</div>
                 <h2 class="text-3xl font-black">{{ __('app.home2.why_title') }}</h2>
@@ -191,7 +191,7 @@
     </section>
 
     {{-- ================= ZIRAK PLUS + TEACH ================= --}}
-    <section class="mx-auto grid max-w-6xl gap-5 px-5 pb-14 lg:grid-cols-[1.2fr_1fr] lg:pb-16">
+    <section class="mx-auto grid max-w-7xl gap-5 px-5 pb-14 lg:grid-cols-[1.2fr_1fr] lg:pb-16">
         @if ($planOn)
             <div class="flex flex-col gap-3 rounded-2xl bg-brand-600 p-8 text-white sm:p-9">
                 <div class="text-sm font-extrabold uppercase tracking-wider text-white/85">{{ __('app.plan.name') }}</div>
@@ -210,7 +210,7 @@
 
     {{-- ================= QUESTIONS (also printed as FAQ structured data) ================= --}}
     <section id="faq" class="scroll-mt-24 border-t border-line bg-white">
-        <div class="mx-auto grid max-w-6xl gap-8 px-5 py-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:py-16">
+        <div class="mx-auto grid max-w-[96rem] gap-8 px-5 py-14 lg:grid-cols-[0.7fr_1.3fr] lg:gap-10 lg:px-8 lg:py-16">
             <div class="order-2 lg:sticky lg:top-24 lg:order-none lg:self-start">
                 <div class="overflow-hidden rounded-3xl bg-brand-600 text-white">
                     <x-faq-art class="mx-auto block h-auto w-full max-w-[300px] px-6 pt-7 lg:max-w-none" />
@@ -245,7 +245,7 @@
     {{-- ================= HELP ================= --}}
     @if ($telegram)
         <section class="bg-brand-800 text-white">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-6 px-5 py-10">
+            <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-6 px-5 py-10">
                 <span class="flex h-16 w-16 items-center justify-center rounded-full bg-white text-brand-600"><x-svg-icon name="chat" :size="28" /></span>
                 <div class="min-w-0 flex-1">
                     <div class="text-2xl font-black">{{ __('app.home2.help_title') }}</div>
