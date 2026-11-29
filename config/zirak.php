@@ -16,6 +16,9 @@ return [
     // Teacher's share of each sale, in percent (can be changed per course in admin).
     'teacher_share' => (int) env('ZIRAK_TEACHER_SHARE', 55),
 
+    // Days after a certificate before the learner is asked about work and income.
+    'outcome_after_days' => (int) env('ZIRAK_OUTCOME_AFTER_DAYS', 30),
+
     // Zirak Plus: one monthly price opens every course while it lasts. HesabPay has no automatic
     // charging, so students pay again to add another period. Teachers share plan money by lessons studied.
     'subscription' => [

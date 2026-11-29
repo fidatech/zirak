@@ -21,7 +21,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
     use HasFactory, Notifiable;
 
     // "role" is fillable for the admin panel only; student-facing controllers pass validated fields that never include it.
-    protected $fillable = ['name', 'nickname', 'phone', 'email', 'password', 'locale', 'is_private', 'role', 'telegram_reminders', 'data_saver', 'teacher_headline', 'teacher_bio'];
+    protected $fillable = ['name', 'nickname', 'phone', 'email', 'password', 'locale', 'is_private', 'role', 'telegram_reminders', 'data_saver', 'teacher_headline', 'teacher_bio', 'gender', 'province'];
 
     protected $hidden = ['password', 'remember_token'];
 

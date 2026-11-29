@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Enums\CourseStatus;
 use App\Models\AiLevel;
 use App\Models\Category;
+use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Lesson;
+use App\Models\Outcome;
 use App\Services\ProgressService;
 use App\Support\Faq;
 use App\Support\Seo;
@@ -63,7 +65,12 @@ class HomeController extends Controller
         $featured = Course::published()->forCards()->whereNotIn('id', $myCourses->pluck('course.id'))
             ->orderByDesc('is_featured')->take(4)->get();
 
+        // Ask once, some weeks after the first certificate, what happened next (totals feed the impact page).
+        $askOutcome = ! Outcome::where('user_id', $user->id)->exists()
+            && Certificate::where('user_id', $user->id)->where('issued_at', '<=', now()->subDays(config('zirak.outcome_after_days')))->exists();
+
         return view('home.dashboard', [
+            'askOutcome' => $askOutcome,
             'categories' => $categories,
             'myCourses' => $myCourses,
             'next' => $next,

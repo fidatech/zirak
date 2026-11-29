@@ -16,6 +16,23 @@
                     @endforeach
                 </select>
             </label>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <label class="flex flex-col gap-1">
+                    <span class="font-bold">{{ __('app.profile.gender') }}</span>
+                    <select name="gender" class="rounded-xl border border-slate-300 px-4 py-3">
+                        <option value="">{{ __('app.profile.not_said') }}</option>
+                        @foreach (['female', 'male'] as $g)<option value="{{ $g }}" @selected(old('gender', $user->gender) === $g)>{{ __('app.profile.gender_'.$g) }}</option>@endforeach
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-bold">{{ __('app.profile.province') }}</span>
+                    <select name="province" class="rounded-xl border border-slate-300 px-4 py-3">
+                        <option value="">{{ __('app.profile.not_said') }}</option>
+                        @foreach (\App\Support\Provinces::options() as $slug => $name)<option value="{{ $slug }}" @selected(old('province', $user->province) === $slug)>{{ $name }}</option>@endforeach
+                    </select>
+                </label>
+                <span class="text-sm text-slate-600 sm:col-span-2">{{ __('app.profile.about_help') }}</span>
+            </div>
             <label class="flex items-start gap-3">
                 <input type="checkbox" name="data_saver" value="1" @checked(old('data_saver', $user->data_saver)) class="mt-1 h-5 w-5 accent-brand-600">
                 <span><span class="font-bold">{{ __('app.offline.data_saver') }}</span><span class="block text-sm text-slate-600">{{ __('app.offline.data_saver_help') }}</span></span>

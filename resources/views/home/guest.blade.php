@@ -149,6 +149,29 @@
         </div>
     </section>
 
+    {{-- ================= FROM LEARNING TO EARNING (motivation without promises) ================= --}}
+    <section id="earn" class="border-t border-line bg-white">
+        <div class="wrap section-y">
+            <div class="mb-9 max-w-3xl">
+                <div class="mb-2 text-sm font-extrabold uppercase tracking-wider text-brand-600">{{ __('app.home2.earn_kicker') }}</div>
+                <h2 class="text-3xl font-black">{{ __('app.home2.earn_title') }}</h2>
+            </div>
+            <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach (['book', 'award', 'search', 'chart'] as $i => $icon)
+                    <li class="relative flex flex-col gap-3 rounded-2xl border border-line bg-ground p-6">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-400 text-lg font-black text-accent-900">{{ n($i + 1) }}</span>
+                            <x-svg-icon :name="$icon" :size="22" class="text-brand-600" />
+                        </div>
+                        <h3 class="text-lg font-extrabold">{{ __('app.home2.earn'.($i + 1).'_t') }}</h3>
+                        <p class="leading-7 text-muted">{{ __('app.home2.earn'.($i + 1)) }}</p>
+                    </li>
+                @endforeach
+            </ol>
+            <p class="mt-6 flex max-w-4xl items-start gap-3 rounded-2xl bg-brand-50 p-5 text-lg leading-8 text-ink"><x-svg-icon name="shield" :size="22" class="mt-1 shrink-0 text-brand-600" />{{ __('app.home2.earn_note') }}</p>
+        </div>
+    </section>
+
     {{-- ================= WHY ZIRAK ================= --}}
     <section id="why" class="border-t border-line bg-ground">
         <div class="wrap section-y">

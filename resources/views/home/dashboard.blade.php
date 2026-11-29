@@ -4,6 +4,28 @@
 <x-layouts.app>
     <div class="wrap flex flex-col gap-5 py-5 lg:py-7">
 
+        @if (session('status'))
+            <p class="flex items-start gap-3 rounded-2xl bg-emerald-50 p-4 font-bold text-emerald-800" role="status"><x-svg-icon name="check" :size="20" class="mt-0.5 shrink-0" />{{ session('status') }}</p>
+        @endif
+
+        {{-- Asked once, some weeks after the first certificate --}}
+        @if ($askOutcome ?? false)
+            <form method="POST" action="{{ route('outcome.store') }}" class="flex flex-col gap-4 rounded-2xl border border-accent-400 bg-accent-100 p-5">
+                @csrf
+                <div>
+                    <h2 class="text-xl font-black text-ink">{{ __('app.outcome.title') }}</h2>
+                    <p class="mt-1 max-w-3xl leading-7 text-slate-700">{{ __('app.outcome.text') }}</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    @foreach (\App\Models\Outcome::STATUSES as $status)
+                        <label class="cursor-pointer"><input type="radio" name="status" value="{{ $status }}" required class="peer sr-only"><span class="block rounded-full border border-line bg-white px-4 py-2 font-bold text-ink peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand-600">{{ __('app.outcome.'.$status) }}</span></label>
+                    @endforeach
+                </div>
+                <label class="flex items-start gap-3"><input type="checkbox" name="earned" value="1" class="mt-1 h-5 w-5 accent-brand-600"><span class="font-semibold text-ink">{{ __('app.outcome.earned') }}</span></label>
+                <button class="btn-primary self-start rounded-xl px-6 py-3 font-extrabold">{{ __('app.outcome.save') }}</button>
+            </form>
+        @endif
+
         {{-- Stat cards --}}
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
             <x-stat-card icon="book" tint="bg-brand-50" ink="text-brand-600" :label="__('app.dash.stat_lessons')" :value="n($stats['lessons_total'])"
