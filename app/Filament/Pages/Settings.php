@@ -70,6 +70,7 @@ class Settings extends Page
             'mail_port' => $s->get('mail_port'),
             'mail_username' => $s->get('mail_username'),
             'mail_password' => null,
+            'mail_test_to' => $this->data['mail_test_to'] ?? auth()->user()?->email,
             // Secrets are never sent back to the browser.
             'hesabpay_api_key' => null,
             'anthropic_api_key' => null,
@@ -160,8 +161,10 @@ class Settings extends Page
                     TextInput::make('mail_port')->label('SMTP port')->numeric()->integer()->minValue(1)->maxValue(65535)->helperText('Usually 465 or 587.'),
                     TextInput::make('mail_username')->label('SMTP username')->maxLength(190),
                     $this->secret('mail_password', 'SMTP password'),
+                    TextInput::make('mail_test_to')->label('Send the test to')->email()->maxLength(190)->columnSpanFull()
+                        ->helperText('An inbox you can open, for example your Gmail. An address at your own domain only works if that mailbox exists in cPanel → Email Accounts.'),
                     Actions::make([
-                        Action::make('testEmail')->label('Save and send me a test email')->color('gray')
+                        Action::make('testEmail')->label('Save and send a test email')->color('gray')
                             ->action(fn () => $this->testEmail()),
                     ])->columnSpanFull(),
                 ]),
@@ -202,15 +205,45 @@ class Settings extends Page
 
     public function testEmail(): void
     {
+        $to = trim((string) ($this->data['mail_test_to'] ?? '')) ?: auth()->user()->email;
         $this->save(false);
-        $to = auth()->user()->email;
+        $this->data['mail_test_to'] = $to;
+
+        if (config('mail.default') === 'smtp') {
+            $missing = match (true) {
+                blank(config('mail.mailers.smtp.host')) => 'Enter the SMTP host first (for a cPanel mailbox it is usually mail.yourdomain).',
+                filled(config('mail.mailers.smtp.username')) && blank(config('mail.mailers.smtp.password')) => 'Enter the SMTP password: the password of the mailbox '.config('mail.mailers.smtp.username').' (cPanel → Email Accounts). Without it the server refuses to send to other people.',
+                default => null,
+            };
+            if ($missing) {
+                Notification::make()->title('One thing is missing')->body($missing)->warning()->persistent()->send();
+
+                return;
+            }
+        }
+
         try {
             Mail::raw(__('app.mail.test_text', [], 'en'), fn ($message) => $message->to($to)->subject(__('app.mail.test_subject', [], 'en')));
             Notification::make()->title('Test email sent to '.$to)->body('If it does not arrive in a minute, check the spam folder and the From address.')->success()->send();
         } catch (Throwable $e) {
             report($e);
-            Notification::make()->title('The email could not be sent')->body(Str::limit($e->getMessage(), 200))->danger()->persistent()->send();
+            Notification::make()->title('The email could not be sent')->body(self::explainMailError($e->getMessage(), $to))->danger()->persistent()->send();
         }
+    }
+
+    /** Turns the mail server's reply into what went wrong and what to do about it. */
+    public static function explainMailError(string $error, string $to): string
+    {
+        $e = Str::lower($error);
+
+        return match (true) {
+            str_contains($e, 'no such user') || str_contains($e, 'user unknown') || str_contains($e, 'mailbox unavailable') || str_contains($e, 'recipient address rejected') => "The mail server says the address {$to} does not exist. Your settings are reaching the server; the problem is where the test was sent. Type an inbox that exists in \"Send the test to\" (for example your Gmail), or create this mailbox in cPanel → Email Accounts.",
+            str_contains($e, '535') || str_contains($e, 'authentication failed') || str_contains($e, 'incorrect authentication') || str_contains($e, 'invalid login') => 'The mail server refused the username or password. Use the full mailbox address as the username and that mailbox\'s own password (cPanel → Email Accounts → Manage).',
+            str_contains($e, 'relay') || str_contains($e, '530') || str_contains($e, 'authentication required') || str_contains($e, 'must authenticate') => 'The mail server wants a login before it sends to other people. Fill in the SMTP username and password, then test again.',
+            str_contains($e, 'connection could not be established') || str_contains($e, 'timed out') || str_contains($e, 'connection refused') || str_contains($e, 'getaddrinfo') || str_contains($e, 'unable to connect') => 'Could not reach the mail server. Check the SMTP host and port (465, or 587), or choose "This server (sendmail)", which needs no host or password.',
+            str_contains($e, 'sender') && (str_contains($e, 'rejected') || str_contains($e, 'not allowed') || str_contains($e, 'verify')) => 'The mail server refused the From address. Use an address at your own domain that exists as a mailbox, the same one as the SMTP username.',
+            default => Str::limit($error, 220),
+        };
     }
 
     public function testTutor(): void

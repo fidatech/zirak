@@ -18,9 +18,9 @@
                     <legend class="mb-2 text-sm font-bold text-slate-700">{{ __('app.auth.i_am') }}</legend>
                     <div class="grid grid-cols-2 gap-3">
                         @foreach (['student' => 'book', 'teacher' => 'pencil'] as $role => $emoji)
-                            <label class="cursor-pointer rounded-2xl border-2 bg-white p-3.5 transition"
-                                   :class="as === '{{ $role }}' ? 'border-brand-500 ring-4 ring-brand-100' : 'border-slate-200 hover:border-slate-300'">
-                                <input type="radio" name="as" value="{{ $role }}" x-model="as" class="sr-only">
+                            {{-- The chosen card is styled by CSS from the radio itself, so it is right at first paint (no wait for scripts). --}}
+                            <label class="cursor-pointer rounded-2xl border-2 border-slate-200 bg-white p-3.5 transition hover:border-slate-300 has-[:checked]:border-brand-600 has-[:checked]:ring-4 has-[:checked]:ring-brand-100 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-400">
+                                <input type="radio" name="as" value="{{ $role }}" x-model="as" @checked($as === $role) class="sr-only">
                                 <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600" aria-hidden="true"><x-svg-icon :name="$emoji" :size="18" /></span>
                                 <span class="mt-1 block font-bold text-ink">{{ __('app.auth.as_'.$role) }}</span>
                                 <span class="block text-xs text-slate-500">{{ __('app.auth.as_'.$role.'_text') }}</span>

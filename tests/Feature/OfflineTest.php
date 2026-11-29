@@ -80,9 +80,12 @@ class OfflineTest extends TestCase
 
     public function test_logout_wipes_lessons_saved_on_the_phone(): void
     {
-        $this->actingAs($this->user)->post('/logout')
-            ->assertRedirect()
-            ->assertHeader('Clear-Site-Data', '"cache", "storage"');
+        // The page marks its logout forms, and the script clears saved lessons before the form is sent.
+        $this->actingAs($this->user)->get('/profile')->assertOk()->assertSee('data-logout', false);
+        $this->assertStringContainsString('data-logout', file_get_contents(resource_path('js/app.js')));
+
+        // The server answers at once: no Clear-Site-Data header, which makes browsers stall for seconds.
+        $this->post('/logout')->assertRedirect(route('home'))->assertHeaderMissing('Clear-Site-Data');
         $this->get('/profile')->assertRedirect();
     }
 

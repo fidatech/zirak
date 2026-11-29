@@ -68,18 +68,33 @@ async function syncQueue() {
 window.addEventListener('online', syncQueue);
 window.addEventListener('load', syncQueue);
 
+// Removes what this person saved on the phone: their offline lessons, saved pages and waiting answers.
+// The site's own files (/build, icons) stay, so the next page opens straight away.
 async function clearOffline() {
-    try { if ('caches' in window) await Promise.all((await caches.keys()).map((k) => caches.delete(k))); } catch (e) {}
     try { localStorage.removeItem(SAVED); localStorage.removeItem(QUEUE); } catch (e) {}
+    if (!('caches' in window)) return;
+    try {
+        await caches.delete(OFFLINE_CACHE);
+        const keep = (path) => path.startsWith('/build/') || path.startsWith('/icons/') || path === '/manifest.webmanifest' || path === '/offline';
+        for (const name of await caches.keys()) {
+            const cache = await caches.open(name);
+            for (const request of await cache.keys()) {
+                if (!keep(new URL(request.url).pathname)) await cache.delete(request);
+            }
+        }
+    } catch (e) {}
 }
 
-// Shared phones: logging out removes everything saved on this phone.
+// Shared phones: logging out removes everything saved on this phone. It never waits long: the button
+// answers at once, and the form is sent after the clean-up or after one second, whichever comes first.
 document.addEventListener('submit', async (event) => {
     const form = event.target;
     if (!form.matches('[data-logout]') || form.dataset.cleared) return;
     event.preventDefault();
-    await clearOffline();
     form.dataset.cleared = '1';
+    const button = form.querySelector('button');
+    if (button) { button.setAttribute('aria-busy', 'true'); button.style.opacity = '.6'; button.style.pointerEvents = 'none'; }
+    await Promise.race([clearOffline(), new Promise((resolve) => setTimeout(resolve, 1000))]);
     form.submit();
 });
 

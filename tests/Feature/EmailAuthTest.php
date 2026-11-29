@@ -218,4 +218,36 @@ class EmailAuthTest extends TestCase
         $this->assertSame('smtps', config('mail.mailers.smtp.scheme'));
         $this->assertDatabaseMissing('settings', ['value' => 'smtp-secret']); // stored encrypted
     }
+
+    public function test_mail_errors_are_explained_in_plain_words(): void
+    {
+        $explain = fn (string $e) => Settings::explainMailError($e, 'boss@zirak.af');
+
+        $this->assertStringContainsString('boss@zirak.af does not exist', $explain('Expected response code "250/251/252" but got code "550", with message "550 No Such User Here".'));
+        $this->assertStringContainsString('refused the username or password', $explain('Failed to authenticate on SMTP server with username "x" using the following authenticators: "LOGIN". Authenticator "LOGIN" returned "Expected response code "235" but got code "535", with message "535 Incorrect authentication data".'));
+        $this->assertStringContainsString('wants a login', $explain('550 relay not permitted'));
+        $this->assertStringContainsString('Could not reach the mail server', $explain('Connection could not be established with host "ssl://mail.zirak.af:465": stream_socket_client(): Unable to connect'));
+        $this->assertSame('Something new', $explain('Something new'));
+    }
+
+    public function test_the_test_email_goes_to_the_address_the_admin_typed_and_asks_for_a_missing_password(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->admin()->create(['email' => 'boss@zirak.af']);
+        $this->actingAs($admin);
+
+        Livewire::test(Settings::class)
+            ->assertSet('data.mail_test_to', 'boss@zirak.af')
+            ->set('data.mail_mailer', 'array')->set('data.mail_from_address', 'no-reply@zirak.af')->set('data.mail_from_name', 'Zirak')
+            ->set('data.mail_test_to', 'owner@example.org')
+            ->call('testEmail')->assertHasNoFormErrors()
+            ->assertNotified('Test email sent to owner@example.org')
+            ->assertSet('data.mail_test_to', 'owner@example.org');
+
+        // SMTP with a username but no password: say so, without trying to send.
+        Livewire::test(Settings::class)
+            ->set('data.mail_mailer', 'smtp')->set('data.mail_host', 'mail.zirak.af')->set('data.mail_port', 465)->set('data.mail_username', 'no-reply@zirak.af')
+            ->call('testEmail')
+            ->assertNotified('One thing is missing');
+    }
 }
