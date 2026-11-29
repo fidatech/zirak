@@ -125,10 +125,21 @@
                 <div class="min-w-0 flex-1">
                     @if ($courses->isEmpty())
                         <div class="flex flex-col items-center gap-2 border-t border-line py-16 text-center">
+                            @if ($category && count($chips) === 1)
+                                {{-- A field with no courses yet --}}
+                                <span class="flex h-20 w-20 items-center justify-center rounded-2xl" style="background: {{ $category->palette()[0] }}"><x-subject-art :category="$category" :size="56" /></span>
+                                <div class="mt-2 text-xl font-extrabold text-ink">{{ __('app.catalog.soon_title', ['name' => $category->name()]) }}</div>
+                                <p class="max-w-md text-muted">{{ __('app.catalog.soon_text') }}</p>
+                                <div class="mt-3 flex flex-wrap justify-center gap-2">
+                                    <a href="{{ route('levels') }}" class="btn-primary rounded-lg px-5 py-2.5 font-bold">{{ __('app.nav.all_levels') }}</a>
+                                    <a href="{{ route('catalog') }}" class="btn-outline rounded-lg px-5 py-2.5 font-bold">{{ __('app.nav.all_courses') }}</a>
+                                </div>
+                            @else
                             <x-svg-icon name="search" :size="36" class="text-muted" />
                             <div class="text-lg font-extrabold text-ink">{{ __('app.catalog.empty') }}</div>
                             <p class="text-muted">{{ __('app.catalog.empty_text') }}</p>
-                            @if ($chips)<a href="{{ route('catalog') }}" class="btn-outline mt-3 rounded-lg px-5 py-2.5 font-bold">{{ __('app.courseui.clear') }}</a>@endif
+                            @endif
+                            @if ($chips && ! ($category && count($chips) === 1))<a href="{{ route('catalog') }}" class="btn-outline mt-3 rounded-lg px-5 py-2.5 font-bold">{{ __('app.courseui.clear') }}</a>@endif
                         </div>
                     @else
                         <div class="border-t border-line">

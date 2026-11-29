@@ -122,10 +122,20 @@
                 </div>
                 <a href="{{ route('catalog') }}" class="btn-outline rounded-xl px-5 py-3 font-bold">{{ __('app.home2.browse_all') }}</a>
             </div>
-            @if ($categories->where('courses_count', '>', 0)->isNotEmpty())
-                <div class="mb-6 flex gap-2 overflow-x-auto pb-1">
-                    @foreach ($categories->where('courses_count', '>', 0) as $category)
-                        <a href="{{ route('catalog.category', $category) }}" class="shrink-0 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-brand-300 hover:text-brand-700">{{ $category->name() }}</a>
+            {{-- The fields beside AI: open ones first, the rest marked as coming soon --}}
+            @php($fields = $categories->where('slug', '!=', 'ai')->sortByDesc(fn ($c) => $c->courses_count > 0)->values())
+            @if ($fields->isNotEmpty())
+                <div class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                    @foreach ($fields as $field)
+                        <a href="{{ route('catalog.category', $field) }}" class="group flex flex-col items-center gap-2.5 rounded-2xl border border-line bg-white px-3 py-5 text-center transition duration-200 hover:-translate-y-1 hover:border-brand-600 hover:shadow-soft">
+                            <span class="flex h-16 w-16 items-center justify-center rounded-2xl" style="background: {{ $field->palette()[0] }}"><x-subject-art :category="$field" :size="46" /></span>
+                            <span class="font-extrabold leading-snug text-ink">{{ $field->name() }}</span>
+                            @if ($field->courses_count > 0)
+                                <span class="text-sm font-semibold text-brand-600">{{ trans_choice('app.home2.fields_count', $field->courses_count, ['n' => n($field->courses_count)]) }}</span>
+                            @else
+                                <span class="rounded-full bg-accent-100 px-2.5 py-0.5 text-xs font-extrabold text-accent-900">{{ __('app.home2.coming_soon') }}</span>
+                            @endif
+                        </a>
                     @endforeach
                 </div>
             @endif
