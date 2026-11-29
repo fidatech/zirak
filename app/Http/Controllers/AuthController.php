@@ -226,8 +226,9 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        // Phones are often shared: remove lessons saved for offline and any cached pages.
-        return redirect()->route('home')->header('Clear-Site-Data', '"cache", "storage"');
+        // Lessons saved on the phone are removed by the page script before this request (resources/js/app.js).
+        // No Clear-Site-Data header: browsers hold the page back for many seconds while they wipe the whole cache.
+        return redirect()->route('home');
     }
 
     /** Send the code; if sending fails the confirm page still opens and shows the reason with a "send again" button. */

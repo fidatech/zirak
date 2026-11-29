@@ -18,6 +18,6 @@
     <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         <form method="POST" action="{{ route('email.resend') }}">@csrf<button class="font-bold text-brand-600">{{ __('app.auth.resend') }}</button></form>
         <a href="{{ route('email.add') }}" class="font-bold text-slate-600 hover:text-ink">{{ __('app.auth.change') }}</a>
-        <form method="POST" action="{{ route('logout') }}" class="ms-auto">@csrf<button class="font-bold text-slate-600 hover:text-ink">{{ __('app.auth.logout_instead') }}</button></form>
+        <form method="POST" action="{{ route('logout') }}" data-logout class="ms-auto">@csrf<button class="font-bold text-slate-600 hover:text-ink">{{ __('app.auth.logout_instead') }}</button></form>
     </div>
 </x-auth-shell>

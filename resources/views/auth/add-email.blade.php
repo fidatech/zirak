@@ -10,5 +10,5 @@
         @error('code')<span class="text-sm text-red-700">{{ $message }}</span>@enderror
         <button class="btn-primary rounded-2xl py-4 text-lg font-bold">{{ __('app.auth.add_send') }}</button>
     </form>
-    <form method="POST" action="{{ route('logout') }}" class="mt-5 text-sm">@csrf<button class="font-bold text-slate-600 hover:text-ink">{{ __('app.auth.logout_instead') }}</button></form>
+    <form method="POST" action="{{ route('logout') }}" data-logout class="mt-5 text-sm">@csrf<button class="font-bold text-slate-600 hover:text-ink">{{ __('app.auth.logout_instead') }}</button></form>
 </x-auth-shell>
