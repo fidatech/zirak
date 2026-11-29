@@ -25,6 +25,8 @@ jobs:
       D_PORT: ${{ secrets.CPANEL_SSH_PORT || secrets.SSH_PORT || '22' }}
       D_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
       D_SITE: ${{ vars.SITE_URL || secrets.SITE_URL || 'https://zirak.af' }}
+      D_PATH: ${{ secrets.CPANEL_APP_PATH || 'zirak' }}
+      D_PHP: ${{ secrets.CPANEL_PHP || 'php' }}
       FIX: ${{ inputs.fix }}
     steps:
       - name: Public DNS records
@@ -46,7 +48,7 @@ jobs:
 
       - name: What cPanel says about this domain's mail records
         run: |
-          $SSH_CMD "$D_USER@$D_HOST" "DOMAIN='$DOMAIN' FIX='$FIX' bash -s" <<'EOF'
+          $SSH_CMD "$D_USER@$D_HOST" "DOMAIN='$DOMAIN' FIX='$FIX' APP_PATH='$D_PATH' bash -s" <<'EOF'
           show() { grep -E '"(state|status|domain|expected|current|error|reason|errors|ptr_name|ip_address|helo|ip_version|nameserver|is_local|zone)"' | sed 's/^ */    /' | head -60; }
           command -v uapi >/dev/null || { echo "uapi is not available on this server."; exit 0; }
           if [ "$FIX" = yes ]; then
@@ -66,6 +68,26 @@ jobs:
             else
               echo "--- DMARC record already exists"
             fi
+          fi
+          echo "=== Is the server's address on a spam blocklist? (looked up from the server itself)"
+          IP=$(uapi --output=json EmailAuth validate_current_ptrs domain="$DOMAIN" | grep -oE '"ip_address":"[0-9.]+"' | head -1 | grep -oE '[0-9.]+')
+          if [ -n "$IP" ] && command -v php >/dev/null; then
+            php -r '
+              $ip = $argv[1]; $rev = implode(".", array_reverse(explode(".", $ip)));
+              foreach (["zen.spamhaus.org", "bl.spamcop.net", "b.barracudacentral.org", "psbl.surriel.com", "bl.mailspike.net", "dnsbl-1.uceprotect.net", "dnsbl.dronebl.org"] as $list) {
+                  $name = "$rev.$list."; $answer = gethostbyname($name);
+                  $verdict = $answer === $name ? "not listed" : (str_starts_with($answer, "127.255.") ? "could not check (the list refused this resolver)" : "LISTED ($answer)");
+                  echo "    $list: $verdict\n";
+              }' "$IP"
+          fi
+          echo "=== How the site sends email (no passwords shown)"
+          APP="$HOME/${APP_PATH:-zirak}"
+          if [ -f "$APP/artisan" ]; then
+            ( cd "$APP" && php artisan tinker --execute='
+              $m = config("mail.default"); $s = config("mail.mailers.smtp");
+              echo "    mailer: $m\n    from: ".config("mail.from.address")." (".config("mail.from.name").")\n";
+              if ($m === "smtp") { echo "    smtp host: ".$s["host"]."  port: ".$s["port"]."  username: ".(filled($s["username"]) ? "set" : "EMPTY")."  password: ".(filled($s["password"]) ? "set" : "EMPTY")."\n"; }
+              echo "    users waiting to confirm their email: ".App\Models\User::whereNotNull("email")->whereNull("email_verified_at")->count()."\n";' 2>/dev/null | grep -E '^    ' )
           fi
           echo "=== SPF";  uapi --output=jsonpretty EmailAuth validate_current_spfs domain="$DOMAIN" | show
           echo "=== DKIM"; uapi --output=jsonpretty EmailAuth validate_current_dkims domain="$DOMAIN" | show
