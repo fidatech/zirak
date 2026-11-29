@@ -122,6 +122,7 @@ class SubscriptionTest extends TestCase
 
     public function test_plan_money_is_shared_by_lessons_studied_and_shows_in_teacher_balances(): void
     {
+        config(['zirak.teacher_share' => 70]);
         $category = Category::firstOrFail();
         $make = function (?User $teacher, int $lessons) use ($category) {
             $course = Course::create(['category_id' => $category->id, 'teacher_id' => $teacher?->id, 'slug' => 'c-'.uniqid(), 'title' => 'Course '.uniqid(),

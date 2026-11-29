@@ -146,4 +146,15 @@ class SettingsTest extends TestCase
         app(SettingsService::class)->apply();
         $this->assertSame('from-env', config('services.bunny.library_id'));
     }
+
+    public function test_teacher_share_defaults_to_55_and_the_owner_can_change_it(): void
+    {
+        $this->assertSame(55, config('zirak.teacher_share'));
+        $this->assertSame(55, config('zirak.subscription.teacher_share'));
+
+        app(SettingsService::class)->save(['teacher_share' => 60]);
+        app(SettingsService::class)->apply();
+
+        $this->assertSame(60, config('zirak.teacher_share'));
+    }
 }
