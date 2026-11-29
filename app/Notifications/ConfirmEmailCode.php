@@ -20,7 +20,7 @@ class ConfirmEmailCode extends Notification
     {
         return (new MailMessage)
             ->subject(__('app.mail.code_subject', ['code' => $this->code]))
-            ->view('mail.message', [
+            ->view(['mail.message', 'mail.message-text'], [
                 'heading' => __('app.mail.code_heading'),
                 'lines' => [__('app.mail.code_text', ['minutes' => n(EmailCodeService::MINUTES)])],
                 'code' => $this->code,

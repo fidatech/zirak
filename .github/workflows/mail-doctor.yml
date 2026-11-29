@@ -1,0 +1,74 @@
+name: mail-doctor
+
+# Why do Zirak's emails land in spam? Run by hand (Actions → mail-doctor → Run workflow).
+#   fix = no   only reports the domain's mail records (SPF, DKIM, DMARC, MX, reverse DNS)
+#   fix = yes  also asks cPanel to install the SPF and DKIM records it recommends, and adds a DMARC record if none exists
+# Nothing secret is printed: DNS records are public.
+
+on:
+  workflow_dispatch:
+    inputs:
+      fix:
+        description: 'Install missing SPF / DKIM / DMARC records with cPanel'
+        type: choice
+        options: ['no', 'yes']
+        default: 'no'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      D_HOST: ${{ secrets.CPANEL_SSH_HOST || secrets.SSH_HOST }}
+      D_USER: ${{ secrets.CPANEL_SSH_USER || secrets.SSH_USER }}
+      D_KEY: ${{ secrets.CPANEL_SSH_KEY || secrets.SSH_PRIVATE_KEY }}
+      D_PORT: ${{ secrets.CPANEL_SSH_PORT || secrets.SSH_PORT || '22' }}
+      D_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+      D_SITE: ${{ vars.SITE_URL || secrets.SITE_URL || 'https://zirak.af' }}
+      FIX: ${{ inputs.fix }}
+    steps:
+      - name: Public DNS records
+        run: |
+          DOMAIN=$(printf '%s' "$D_SITE" | sed -E 's#^https?://##; s#/.*$##; s#^www\.##')
+          echo "DOMAIN=$DOMAIN" >> "$GITHUB_ENV"
+          q() { echo "--- $1 $2"; dig +short "$1" "$2" @1.1.1.1 | sed 's/^/    /'; }
+          q NS "$DOMAIN"; q A "$DOMAIN"; q MX "$DOMAIN"; q TXT "$DOMAIN"; q TXT "_dmarc.$DOMAIN"
+          q TXT "default._domainkey.$DOMAIN"; q A "mail.$DOMAIN"
+          for IP in $(dig +short A "$DOMAIN" @1.1.1.1) $(dig +short A "mail.$DOMAIN" @1.1.1.1); do echo "--- PTR $IP"; dig +short -x "$IP" @1.1.1.1 | sed 's/^/    /'; done
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$D_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          if [ -n "$D_KNOWN_HOSTS" ]; then printf '%s\n' "$D_KNOWN_HOSTS" > ~/.ssh/known_hosts; else ssh-keyscan -p "$D_PORT" -H "$D_HOST" >> ~/.ssh/known_hosts 2>/dev/null; fi
+          chmod 600 ~/.ssh/known_hosts
+          echo "SSH_CMD=ssh -i $HOME/.ssh/deploy_key -p $D_PORT -o BatchMode=yes -o ConnectTimeout=20" >> "$GITHUB_ENV"
+
+      - name: What cPanel says about this domain's mail records
+        run: |
+          $SSH_CMD "$D_USER@$D_HOST" "DOMAIN='$DOMAIN' FIX='$FIX' bash -s" <<'EOF'
+          show() { grep -E '"(state|status|domain|expected|current|error|reason|errors|ptr_name|ip_address|helo|ip_version|nameserver|is_local|zone)"' | sed 's/^ */    /' | head -60; }
+          command -v uapi >/dev/null || { echo "uapi is not available on this server."; exit 0; }
+          if [ "$FIX" = yes ]; then
+            echo "=== Installing what cPanel recommends"
+            echo "--- DKIM keys"; uapi --output=jsonpretty EmailAuth ensure_dkim_keys_exist domain="$DOMAIN" | show
+            echo "--- DKIM record"; uapi --output=jsonpretty EmailAuth enable_dkim domain="$DOMAIN" | show
+            SPF=$(uapi --output=json EmailAuth validate_current_spfs domain="$DOMAIN" | grep -oE '"expected":"[^"]+"' | head -1 | sed 's/"expected":"//; s/"$//')
+            if [ -n "$SPF" ]; then echo "--- SPF record: $SPF"; uapi --output=jsonpretty EmailAuth install_spfs domain="$DOMAIN" record="$SPF" | show; else echo "--- SPF: cPanel gave no recommended record"; fi
+            if ! dig +short TXT "_dmarc.$DOMAIN" 2>/dev/null | grep -qi 'v=DMARC1'; then
+              SERIAL=$(uapi --output=json DNS parse_zone zone="$DOMAIN" | grep -oE '"record_type":"SOA"[^}]*' | head -1 | grep -oE '"data_b64":\[[^]]*' | tr ',' '\n' | sed -n 3p | tr -d '"[] ' | base64 -d 2>/dev/null)
+              if [ -n "$SERIAL" ]; then
+                echo "--- DMARC record (monitor only: p=none)"
+                uapi --output=jsonpretty DNS mass_edit_zone zone="$DOMAIN" serial="$SERIAL" add='{"dname":"_dmarc","ttl":14400,"record_type":"TXT","data":["v=DMARC1; p=none; adkim=r; aspf=r"]}' | show
+              else
+                echo "--- DMARC: could not read the zone here (DNS may be hosted elsewhere)"
+              fi
+            else
+              echo "--- DMARC record already exists"
+            fi
+          fi
+          echo "=== SPF";  uapi --output=jsonpretty EmailAuth validate_current_spfs domain="$DOMAIN" | show
+          echo "=== DKIM"; uapi --output=jsonpretty EmailAuth validate_current_dkims domain="$DOMAIN" | show
+          echo "=== Reverse DNS"; uapi --output=jsonpretty EmailAuth validate_current_ptrs domain="$DOMAIN" | show
+          echo "=== Does this server run the domain's DNS?"; uapi --output=jsonpretty DNS has_local_authority domain="$DOMAIN" | show
+          EOF

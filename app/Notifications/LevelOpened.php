@@ -22,7 +22,7 @@ class LevelOpened extends Notification
 
         return (new MailMessage)
             ->subject(__('app.mail.level_subject', ['level' => $name]))
-            ->view('mail.message', [
+            ->view(['mail.message', 'mail.message-text'], [
                 'heading' => __('app.mail.level_heading', ['level' => $name]),
                 'lines' => [__('app.mail.level_text')],
                 'button' => [__('app.mail.level_button'), $this->level->startUrl()],
