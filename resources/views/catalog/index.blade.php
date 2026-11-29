@@ -21,14 +21,11 @@
             </nav>
             <h1 class="text-3xl font-black leading-tight text-ink sm:text-4xl">{{ $category?->name() ?? __('app.catalog.title') }}</h1>
             <p class="mt-2 max-w-3xl text-[15px] leading-7 text-muted">{{ __('app.catalog.intro2') }}</p>
-            <form method="GET" class="mt-5 flex max-w-2xl items-center rounded-full border border-ink/70 bg-ground px-4 focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-100" role="search">
-                <x-svg-icon name="search" :size="19" class="shrink-0 text-muted" />
-                <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('app.courseui.search_hint') }}" aria-label="{{ __('app.catalog.search') }}"
-                       class="h-12 min-w-0 flex-1 bg-transparent px-3 text-[15px] text-ink outline-none placeholder:text-slate-500">
+            <form method="GET" class="mt-5 max-w-2xl" role="search">
                 @foreach ($keep(['q']) as $key => $value)
                     @foreach ((array) $value as $v)<input type="hidden" name="{{ is_array($value) ? $key.'[]' : $key }}" value="{{ $v }}">@endforeach
                 @endforeach
-                <button class="shrink-0 rounded-full px-3 py-1.5 text-sm font-bold text-brand-700 hover:bg-brand-50">{{ __('app.catalog.search_btn') }}</button>
+                <x-search-box size="lg" :value="$filters['q'] ?? ''" :label="__('app.catalog.search')" button />
             </form>
             {{-- Subjects --}}
             <div class="-mb-6 mt-6 flex gap-6 overflow-x-auto [scrollbar-width:none]">

@@ -18,6 +18,7 @@ return [
     'questions' => 'questions',
 
     'nav' => [
+        'clear_search' => 'Clear search',
         'skip' => 'Skip to content',
         'menu' => 'Main menu',
         'search' => 'Search courses',
