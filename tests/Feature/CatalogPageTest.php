@@ -62,4 +62,26 @@ class CatalogPageTest extends TestCase
         $this->get('/courses?lang=en&sort=price_desc&price=paid')->assertSeeInOrder([$dear->title, $cheap->title]);
         $this->get('/courses?lang=en&sort=price_asc&price=paid')->assertSeeInOrder([$cheap->title, $dear->title]);
     }
+
+    public function test_fields_without_courses_are_shown_as_coming_soon(): void
+    {
+        $field = Category::where('slug', 'cyber-security')->firstOrFail();
+        $this->assertSame(0, $field->courses()->count());
+
+        foreach (['prs', 'ps', 'en'] as $lang) {
+            // Home: listed beside AI with a "coming soon" label; a field with courses shows its count.
+            $this->get('/?lang='.$lang)->assertOk()
+                ->assertSee(__('app.home2.market_title', [], $lang))
+                ->assertSee($field->{'name_'.$lang})
+                ->assertSee(__('app.home2.coming_soon', [], $lang));
+
+            // Its page explains that courses are on the way instead of "no courses found".
+            $this->get('/subjects/'.$field->slug.'?lang='.$lang)->assertOk()
+                ->assertSee(__('app.catalog.soon_title', ['name' => $field->{'name_'.$lang}], $lang))
+                ->assertDontSee(__('app.catalog.empty', [], $lang));
+        }
+
+        // A search with no match inside a field still gets the normal "nothing found" message.
+        $this->get('/subjects/'.$field->slug.'?q=zzzz&lang=en')->assertOk()->assertSee(__('app.catalog.empty', [], 'en'));
+    }
 }

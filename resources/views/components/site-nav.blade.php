@@ -2,7 +2,8 @@
 {{-- Public top bar: an announcement strip, then a white header with menus for the AI levels and course subjects, and search. --}}
 @php
     $menuLevels = \App\Models\AiLevel::forMenu();
-    $menuSubjects = \App\Models\Category::active()->withCount(['courses' => fn ($q) => $q->published()])->get()->where('courses_count', '>', 0);
+    // Fields with courses first; the rest are shown as "coming soon".
+    $menuSubjects = \App\Models\Category::active()->withCount(['courses' => fn ($q) => $q->published()])->get()->sortByDesc(fn ($c) => $c->courses_count > 0)->values();
     $teachUrl = auth()->check() ? route('teach.apply') : route('register', ['as' => 'teacher']);
     $telegram = config('services.telegram.bot_username') ? 'https://t.me/'.config('services.telegram.bot_username') : null;
     $planOn = config('zirak.subscription.enabled');
@@ -49,13 +50,13 @@
             {{-- Courses: subjects --}}
             <div class="relative" @mouseenter="open = 'courses'" @mouseleave="open = null">
                 <a href="{{ route('catalog') }}" @class([$top, 'text-brand-700' => request()->routeIs('catalog*', 'courses.show')]) :aria-expanded="(open === 'courses').toString()" aria-haspopup="true" @focus="open = 'courses'">{{ __('app.home2.courses_menu') }}{!! $chevron !!}</a>
-                <div x-show="open === 'courses'" x-cloak x-transition.opacity.duration.100ms class="absolute start-0 top-full z-50 w-72 pt-2">
-                    <div class="rounded-2xl border border-line bg-white p-2 shadow-xl shadow-slate-900/10">
+                <div x-show="open === 'courses'" x-cloak x-transition.opacity.duration.100ms class="absolute start-0 top-full z-50 w-80 pt-2">
+                    <div class="max-h-[75vh] overflow-y-auto rounded-2xl border border-line bg-white p-2 shadow-xl shadow-slate-900/10">
                         <a href="{{ route('catalog') }}" class="flex items-center justify-between rounded-xl px-3 py-2.5 font-bold text-ink hover:bg-brand-50">{{ __('app.nav.all_courses') }}<x-svg-icon name="forward" :size="15" class="text-brand-600 rtl:rotate-180" /></a>
                         @if ($menuSubjects->isNotEmpty())
                             <div class="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wider text-muted">{{ __('app.nav.subjects') }}</div>
                             @foreach ($menuSubjects as $subject)
-                                <a href="{{ route('catalog.category', $subject) }}" class="flex items-center justify-between rounded-xl px-3 py-2 font-semibold text-ink hover:bg-brand-50">{{ $subject->name() }}<span class="text-xs font-normal text-muted">{{ n($subject->courses_count) }}</span></a>
+                                <a href="{{ route('catalog.category', $subject) }}" class="flex items-center justify-between rounded-xl px-3 py-2 font-semibold text-ink hover:bg-brand-50">{{ $subject->name() }}@if ($subject->courses_count > 0)<span class="text-xs font-normal text-muted">{{ n($subject->courses_count) }}</span>@else<span class="rounded-full bg-accent-100 px-2 py-0.5 text-[11px] font-bold text-accent-900">{{ __('app.home2.coming_soon') }}</span>@endif</a>
                             @endforeach
                         @endif
                     </div>
@@ -104,7 +105,7 @@
             <div class="mt-2 border-t border-line px-3 pt-3 text-xs font-bold uppercase tracking-wider text-muted">{{ __('app.home2.courses_menu') }}</div>
             <a href="{{ route('catalog') }}" class="rounded-xl px-3 py-2 hover:bg-brand-50">{{ __('app.nav.all_courses') }}</a>
             @foreach ($menuSubjects as $subject)
-                <a href="{{ route('catalog.category', $subject) }}" class="rounded-xl px-3 py-2 font-normal hover:bg-brand-50">{{ $subject->name() }}</a>
+                <a href="{{ route('catalog.category', $subject) }}" class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 font-normal hover:bg-brand-50">{{ $subject->name() }}@if ($subject->courses_count === 0)<span class="rounded-full bg-accent-100 px-2 py-0.5 text-[11px] font-bold text-accent-900">{{ __('app.home2.coming_soon') }}</span>@endif</a>
             @endforeach
             <div class="mt-2 flex flex-col gap-1 border-t border-line pt-2">
                 @if ($planOn)<a href="{{ route('plans') }}" class="rounded-xl px-3 py-2.5 hover:bg-brand-50">{{ __('app.plan.nav') }}</a>@endif
