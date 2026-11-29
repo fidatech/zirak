@@ -8,7 +8,7 @@
         </div>
     </section>
 
-    <div class="relative z-10 mx-auto -mt-16 grid max-w-5xl items-start gap-5 px-4 pb-10 lg:grid-cols-[1.25fr_1fr]">
+    <div class="wrap relative z-10 -mt-16 grid items-start gap-5 pb-10 lg:grid-cols-[1.25fr_1fr]">
         <div class="shadow-soft relative rounded-3xl bg-white p-6 ring-2 ring-brand-500 sm:p-8">
             <span class="bg-brand-gradient absolute -top-3 start-6 rounded-full px-3 py-1 text-xs font-bold text-white">{{ __('app.plan.name') }}</span>
             <div class="flex items-end gap-2">
@@ -57,7 +57,7 @@
     </div>
 
     @if ($courses->isNotEmpty())
-        <section class="mx-auto max-w-6xl px-4 pb-16">
+        <section class="wrap pb-16">
             <h2 class="mb-4 text-xl font-black">{{ __('app.plan.inc_all', ['count' => n($courseCount)]) }}</h2>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($courses as $course)<x-course-card :course="$course" />@endforeach

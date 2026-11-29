@@ -4,7 +4,7 @@
     $telegram = config('services.telegram.bot_username') ? 'https://t.me/'.config('services.telegram.bot_username') : null;
 @endphp
 <footer class="no-print bg-brand-900 text-sm text-[#C9C3DC]">
-    <div class="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+    <div class="wrap grid gap-10 section-y sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div class="flex flex-col gap-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 text-white">
                 <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-xl font-black">{{ mb_substr(__('app.brand'), 0, 1) }}</span>
@@ -43,7 +43,7 @@
         </div>
     </div>
     <div class="border-t border-white/10">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-5 text-xs">
+        <div class="wrap flex flex-wrap items-center gap-x-6 gap-y-2 py-5 text-xs">
             <span>© {{ n(now()->year) }} {{ __('app.brand') }} — zirak.af</span>
             <span class="flex items-center gap-1.5"><x-svg-icon name="shield" :size="14" />{{ __('app.home2.pay_safe') }}</span>
             <span class="ms-auto">{{ __('app.landing.footer_rights') }}</span>

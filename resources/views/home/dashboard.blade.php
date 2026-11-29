@@ -2,7 +2,7 @@
 @php($avg = $myCourses->isNotEmpty() ? (int) round($myCourses->avg(fn ($r) => $r['state']['percent'])) : 0)
 @php($trend = fn (?int $n) => $n === null ? null : ($n > 0 ? '+'.n($n) : n($n)))
 <x-layouts.app>
-    <div class="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 lg:px-8 lg:py-7">
+    <div class="wrap flex flex-col gap-5 py-5 lg:py-7">
 
         {{-- Stat cards --}}
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
