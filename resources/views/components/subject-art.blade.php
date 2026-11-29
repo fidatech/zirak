@@ -18,6 +18,8 @@
         @case('phone')<rect x="20" y="11" width="24" height="42" rx="5" fill="{{ $strong }}"/><rect x="24" y="17" width="16" height="24" rx="2" fill="#fff"/><circle cx="32" cy="47" r="2.5" fill="#fff"/>@break
         @case('megaphone')<path d="M14 27h8l20-10v30L22 37h-8z" fill="{{ $strong }}"/><path d="M20 37v9a3 3 0 0 0 3 3h3v-9" fill="{{ $strong }}"/><path d="M47 26c3 3 3 9 0 12" stroke="{{ $strong }}" stroke-width="3.5" fill="none" stroke-linecap="round"/>@break
         @case('motion')<circle cx="40" cy="32" r="13" fill="{{ $strong }}"/><path d="m36 26 10 6-10 6z" fill="#fff"/><path d="M12 24h10M10 32h12M12 40h10" stroke="{{ $strong }}" stroke-width="3.5" stroke-linecap="round"/>@break
+        @case('briefcase')<path d="M25 22v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4" stroke="{{ $strong }}" stroke-width="3.5" fill="none"/><rect x="12" y="22" width="40" height="26" rx="5" fill="{{ $strong }}"/><path d="M12 33h40" stroke="#fff" stroke-width="3"/><rect x="28" y="30" width="8" height="6" rx="1.5" fill="#fff"/>@break
+        @case('monitor')<rect x="11" y="15" width="42" height="27" rx="4" fill="{{ $strong }}"/><rect x="16" y="20" width="32" height="17" rx="1.5" fill="#fff"/><path d="M26 49h12M32 42v7" stroke="{{ $strong }}" stroke-width="3.5" stroke-linecap="round"/>@break
         @default<rect x="18" y="18" width="28" height="28" rx="6" fill="{{ $strong }}"/><circle cx="27" cy="30" r="3" fill="#fff"/><circle cx="37" cy="30" r="3" fill="#fff"/><path d="M26 38h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
     @endswitch
 </svg>
