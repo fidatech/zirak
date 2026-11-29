@@ -18,7 +18,7 @@
         @if ($highlight)
             <span class="self-start rounded-md bg-accent-400 px-2 py-0.5 text-xs font-extrabold text-accent-900">{{ __('app.levels.recommended') }}</span>
         @endif
-        <h3 class="mt-1 text-[22px] font-black leading-snug">{{ $level->text('title') }}</h3>
+        <h3 class="mt-1 text-[22px] font-black leading-snug"><a href="{{ $level->url() }}" class="hover:underline">{{ $level->text('title') }}</a></h3>
         @if ($level->text('tagline'))<div class="text-[15px] font-semibold opacity-90">{{ $level->text('tagline') }}</div>@endif
     </div>
     <div class="flex flex-1 flex-col gap-4 px-6 pb-6 pt-5 text-[15px] leading-7 text-muted">
@@ -45,7 +45,8 @@
                 @if ($level->text('duration'))<span class="flex items-center gap-1.5"><x-svg-icon name="calendar" :size="15" />{{ $level->text('duration') }}</span>@endif
                 <span class="flex items-center gap-1.5"><x-svg-icon name="award" :size="15" />{{ __('app.levels.certificate') }}</span>
             </div>
-            <a href="{{ $level->url() }}" @class(['flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 font-extrabold', $level->number === 1 || $highlight ? 'btn-primary' : 'btn-outline'])>{{ __('app.levels.open', ['n' => n($level->number)]) }}<x-svg-icon name="forward" :size="16" /></a>
+            {{-- Open level: straight to its course. Otherwise its own page, where people can join the waiting list. --}}
+            <a href="{{ $level->startUrl() }}" @class(['flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 font-extrabold', $level->isOpen() || $highlight ? 'btn-primary' : 'btn-outline'])>{{ $level->isOpen() ? __('app.levels.start_level', ['n' => n($level->number)]) : __('app.levels.view', ['n' => n($level->number)]) }}<x-svg-icon name="forward" :size="16" /></a>
         </div>
     </div>
 </article>

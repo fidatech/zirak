@@ -6,6 +6,7 @@ use App\Enums\CourseStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 /** One step of the Zirak AI path (Level 1 → 5), described in Dari, Pashto and English. */
@@ -72,10 +73,26 @@ class AiLevel extends Model
         };
     }
 
+    public function interests(): HasMany
+    {
+        return $this->hasMany(LevelInterest::class);
+    }
+
+    /** Open = its course is published, so people can start learning now. */
+    public function isOpen(): bool
+    {
+        return $this->course !== null && $this->course->status === CourseStatus::Published;
+    }
+
+    /** The level's own page: what it covers, and how to start or wait for it. */
     public function url(): string
     {
-        return $this->course && $this->course->status === CourseStatus::Published
-            ? route('courses.show', $this->course)
-            : route('levels').'#level-'.$this->number;
+        return route('levels.show', $this->number);
+    }
+
+    /** Where "Start" goes: straight to the course when the level is open, otherwise the level's page. */
+    public function startUrl(): string
+    {
+        return $this->isOpen() ? route('courses.show', $this->course) : $this->url();
     }
 }

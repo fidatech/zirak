@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\AiLevel;
+use App\Models\LevelInterest;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -34,5 +36,50 @@ class LevelController extends Controller
             ]);
 
         return view('levels.index', compact('levels', 'recommended'));
+    }
+
+    /** One level: who it is for, what it covers, and a way to start it now or be told when it opens. */
+    public function show(Request $request, int $number): View
+    {
+        $levels = AiLevel::active()->with('course.chapters.lessons')->get();
+        $level = $levels->firstWhere('number', $number) ?? abort(404);
+        $name = __('app.levels.level_n', ['n' => n($level->number)]).sep().$level->text('title');
+
+        seo()->index()->title($name.sep().__('app.brand'))->describe(trim($level->text('who').' '.$level->text('after')))
+            ->breadcrumbs([[__('app.brand'), route('home')], [__('app.levels.nav'), route('levels')], [$name, $level->url()]]);
+
+        return view('levels.show', [
+            'level' => $level,
+            'levels' => $levels,
+            'previous' => $levels->where('number', '<', $level->number)->last(),
+            'next' => $levels->where('number', '>', $level->number)->first(),
+            'waiting' => $request->user() ? $level->interests()->where('user_id', $request->user()->id)->exists() : false,
+            'lessons' => $level->isOpen() ? $level->course->chapters->flatMap->lessons->take(8) : collect(),
+        ]);
+    }
+
+    /** "Tell me when it opens": puts the learner on the level's waiting list (once). */
+    public function notify(Request $request, int $number): RedirectResponse
+    {
+        $level = AiLevel::active()->where('number', $number)->firstOrFail();
+        if ($level->isOpen()) {
+            return redirect($level->startUrl());
+        }
+        LevelInterest::firstOrCreate(['ai_level_id' => $level->id, 'user_id' => $request->user()->id]);
+
+        return redirect($level->url())->with('status', __('app.levels.notify_done', ['n' => n($level->number)]));
+    }
+
+    /** For visitors: sign up first, then come back to this level. */
+    public function join(Request $request, int $number): RedirectResponse
+    {
+        $level = AiLevel::active()->where('number', $number)->firstOrFail();
+        if (! $request->user()) {
+            redirect()->setIntendedUrl($level->url());
+
+            return redirect()->route('register');
+        }
+
+        return redirect($level->url());
     }
 }
