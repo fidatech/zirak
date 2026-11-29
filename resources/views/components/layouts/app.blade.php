@@ -102,9 +102,8 @@
 {{-- Desktop top bar: search, date, streak, avatar --}}
 <div class="no-print sticky top-0 z-20 hidden border-b border-slate-200/70 bg-white/85 backdrop-blur lg:block lg:ps-64">
     <div class="flex items-center gap-3 px-8 py-3">
-        <form action="{{ route('catalog') }}" class="flex w-full max-w-md items-center gap-2 rounded-xl bg-slate-100/80 px-3 py-2 text-slate-500 focus-within:ring-2 focus-within:ring-brand-300">
-            <x-svg-icon name="search" :size="18" />
-            <input name="q" value="{{ request('q') }}" placeholder="{{ __('app.catalog.search') }}" class="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500">
+        <form action="{{ route('catalog') }}" role="search" class="w-full max-w-md">
+            <x-search-box :value="request('q')" :placeholder="__('app.catalog.search')" class="bg-ground" />
         </form>
         <div class="ms-auto flex items-center gap-2">
             <span class="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 xl:flex"><x-svg-icon name="calendar" :size="16" />{{ n(now()->translatedFormat('j F Y')) }}</span>

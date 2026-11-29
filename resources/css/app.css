@@ -49,7 +49,13 @@
 .btn-outline:hover { background-color: #F5F3FB; }
 
 /* Keyboard users always see where they are. */
-:where(a, button, summary, input, select, textarea):focus-visible { outline: 3px solid #FFC83D; outline-offset: 2px; border-radius: .4rem; }
+:where(a, button, summary, [role="button"], input[type="checkbox"], input[type="radio"]):focus-visible { outline: 3px solid #FFC83D; outline-offset: 2px; border-radius: .4rem; }
+/* Text fields: a calm purple frame in their own shape, never a box drawn inside the field */
+:where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea):focus-visible { outline: 2px solid #4B2A99; outline-offset: -1px; }
+/* Search box: the rounded frame takes the focus, the field inside stays clean */
+.search-box input { outline: none !important; box-shadow: none; }
+.search-box input::-webkit-search-cancel-button, .search-box input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.search-box:focus-within { border-color: #4B2A99; background: #fff; box-shadow: 0 0 0 4px #E7E0FA; }
 summary::-webkit-details-marker { display: none; }
 
 html { -webkit-tap-highlight-color: transparent; }

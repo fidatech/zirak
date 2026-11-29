@@ -42,4 +42,17 @@ class AccessibilityTest extends TestCase
         $this->assertMatchesRegularExpression('/<h1[^>]*dir="rtl" lang="fa-AF"[^>]*>/', $html);
         $this->assertStringContainsString('class="prose-lesson" dir="rtl" lang="fa-AF"', $html);
     }
+
+    public function test_search_boxes_are_labelled_and_can_be_cleared(): void
+    {
+        $this->seed(DemoContentSeeder::class);
+
+        foreach (['/', '/courses?q=ai'] as $url) {
+            $this->get($url.(str_contains($url, '?') ? '&' : '?').'lang=en')->assertOk()
+                ->assertSee('type="search" name="q"', false)
+                ->assertSee('aria-label="'.__('app.nav.clear_search', [], 'en').'"', false);
+        }
+        // The courses page keeps what was typed and still finds courses.
+        $this->get('/courses?q=zzzz-nothing&lang=en')->assertOk()->assertSee('zzzz-nothing')->assertSee(__('app.catalog.empty', [], 'en'));
+    }
 }

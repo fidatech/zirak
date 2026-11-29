@@ -66,9 +66,8 @@
         </nav>
 
         {{-- Search --}}
-        <form method="GET" action="{{ route('catalog') }}" role="search" class="mx-2 hidden h-11 min-w-0 flex-1 items-center rounded-full border border-slate-400 bg-ground px-4 focus-within:border-brand-600 focus-within:ring-4 focus-within:ring-brand-100 md:flex">
-            <x-svg-icon name="search" :size="18" class="shrink-0 text-muted" />
-            <input name="q" value="{{ request()->routeIs('catalog*') ? request('q') : '' }}" placeholder="{{ __('app.courseui.search_hint') }}" aria-label="{{ __('app.nav.search') }}" class="h-full min-w-0 flex-1 bg-transparent px-3 text-sm text-ink outline-none placeholder:text-slate-500">
+        <form method="GET" action="{{ route('catalog') }}" role="search" class="mx-2 hidden min-w-0 flex-1 md:block">
+            <x-search-box :value="request()->routeIs('catalog*') ? request('q') : ''" class="bg-ground" />
         </form>
 
         <div class="ms-auto flex shrink-0 items-center gap-2">
@@ -91,9 +90,8 @@
     {{-- Phone menu --}}
     <div id="site-menu" x-show="menu" x-cloak @click.outside="menu = false" class="max-h-[calc(100dvh-7rem)] overflow-y-auto border-t border-line bg-white lg:hidden">
         <div class="wrap flex flex-col gap-1 py-3 text-[15px] font-semibold">
-            <form method="GET" action="{{ route('catalog') }}" role="search" class="mb-2 flex h-12 items-center rounded-full border border-slate-400 bg-ground px-4 md:hidden">
-                <x-svg-icon name="search" :size="18" class="shrink-0 text-muted" />
-                <input name="q" placeholder="{{ __('app.courseui.search_hint') }}" aria-label="{{ __('app.nav.search') }}" class="h-full min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-slate-500">
+            <form method="GET" action="{{ route('catalog') }}" role="search" class="mb-2 md:hidden">
+                <x-search-box class="bg-ground" />
             </form>
             <div class="px-3 pt-1 text-xs font-bold uppercase tracking-wider text-muted">{{ __('app.levels.nav') }}</div>
             @foreach ($menuLevels as $level)
