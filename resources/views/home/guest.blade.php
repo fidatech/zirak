@@ -30,11 +30,11 @@
 
     {{-- ================= THE LEVELS ================= --}}
     @if ($levels->isNotEmpty())
-        <section id="levels" class="scroll-mt-24 bg-brand-50">
+        <section id="levels" class="scroll-mt-24 border-b border-line bg-white">
             <div class="wrap section-y">
                 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
                     <div class="max-w-2xl">
-                        <div class="mb-2 text-sm font-extrabold uppercase tracking-wider text-brand-600">{{ __('app.levels.kicker') }}</div>
+                        <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1.5 text-sm font-extrabold uppercase tracking-wider text-brand-700"><span class="h-2 w-2 rounded-full bg-accent-400"></span>{{ __('app.levels.kicker') }}</div>
                         <h2 class="text-3xl font-black leading-tight sm:text-4xl">{{ __('app.levels.title', ['count' => n($levels->count())]) }}</h2>
                         <p class="mt-3 text-lg text-muted">{{ __('app.levels.text') }}</p>
                     </div>
@@ -46,24 +46,26 @@
             </div>
         </section>
 
-        {{-- ================= INSIDE LEVEL 1 ================= --}}
-        <section class="wrap grid items-start gap-10 section-y lg:grid-cols-2 lg:py-16">
+        {{-- ================= INSIDE LEVEL 1 (deep purple band) ================= --}}
+        <section class="bg-brand-800 text-white">
+        <div class="wrap grid items-center gap-10 section-y lg:grid-cols-2 lg:gap-14">
             <div class="flex flex-col gap-4">
-                <div class="text-sm font-extrabold uppercase tracking-wider text-brand-600">{{ __('app.levels.level_n', ['n' => n($first->number)]) }}{{ sep() }}{{ $first->text('title') }}</div>
-                <h2 class="text-3xl font-black leading-tight">{{ __('app.levels.inside_title') }}</h2>
-                <p class="text-lg leading-8 text-muted">{{ $first->text('who') }} {{ $first->text('after') }}</p>
+                <div class="inline-flex items-center gap-2 self-start rounded-full bg-accent-400 px-3.5 py-1.5 text-sm font-extrabold text-accent-900">{{ __('app.levels.level_n', ['n' => n($first->number)]) }}{{ sep() }}{{ $first->text('title') }}</div>
+                <h2 class="text-3xl font-black leading-tight sm:text-4xl">{{ __('app.levels.inside_title') }}</h2>
+                <p class="text-lg leading-8 text-white/85">{{ $first->text('who') }} {{ $first->text('after') }}</p>
                 <div class="flex flex-wrap gap-2 text-sm font-semibold">
-                    @if ($firstLessons->isNotEmpty())<span class="flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2"><x-svg-icon name="play" :size="15" class="text-brand-600" />{{ __('app.levels.n_classes', ['count' => n($firstCourse->chapters->sum(fn ($c) => $c->lessons->count()))]) }}</span>@endif
-                    <span class="flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2"><x-svg-icon name="pencil" :size="15" class="text-brand-600" />{{ __('app.levels.practice') }}</span>
-                    <span class="flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2"><x-svg-icon name="chart" :size="15" class="text-brand-600" />{{ __('app.levels.test') }}</span>
-                    <span class="flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2"><x-svg-icon name="award" :size="15" class="text-brand-600" />{{ __('app.levels.cert_level') }}</span>
-                    @if ($first->text('duration'))<span class="flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2"><x-svg-icon name="calendar" :size="15" class="text-brand-600" />{{ $first->text('duration') }}</span>@endif
+                    @if ($firstLessons->isNotEmpty())<span class="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2"><x-svg-icon name="play" :size="15" class="text-accent-400" />{{ __('app.levels.n_classes', ['count' => n($firstCourse->chapters->sum(fn ($c) => $c->lessons->count()))]) }}</span>@endif
+                    <span class="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2"><x-svg-icon name="pencil" :size="15" class="text-accent-400" />{{ __('app.levels.practice') }}</span>
+                    <span class="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2"><x-svg-icon name="chart" :size="15" class="text-accent-400" />{{ __('app.levels.test') }}</span>
+                    <span class="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2"><x-svg-icon name="award" :size="15" class="text-accent-400" />{{ __('app.levels.cert_level') }}</span>
+                    @if ($first->text('duration'))<span class="flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2"><x-svg-icon name="calendar" :size="15" class="text-accent-400" />{{ $first->text('duration') }}</span>@endif
                 </div>
-                <div class="mt-2 flex flex-wrap gap-3">
-                    <a href="{{ $first->url() }}" class="btn-primary rounded-xl px-6 py-3.5 font-bold">{{ __('app.levels.start_level', ['n' => n($first->number)]) }}</a>
+                <div class="mt-3 flex flex-wrap gap-3">
+                    <a href="{{ $first->url() }}" class="btn-accent flex items-center gap-2 rounded-xl px-6 py-3.5 font-extrabold">{{ __('app.levels.start_level', ['n' => n($first->number)]) }}<x-svg-icon name="forward" :size="17" /></a>
+                    <a href="{{ route('levels') }}" class="rounded-xl border border-white/40 px-6 py-3.5 font-bold text-white hover:bg-white/10">{{ __('app.levels.compare') }}</a>
                 </div>
             </div>
-            <div class="rounded-2xl border border-line bg-white px-5 py-2 sm:px-6">
+            <div class="rounded-3xl bg-white px-5 py-3 text-ink sm:px-7">
                 @if ($firstLessons->isNotEmpty())
                     <div class="flex items-center justify-between py-3 font-extrabold"><span>{{ __('app.levels.classes_in') }}</span></div>
                     <ol>
@@ -93,27 +95,39 @@
                     <p class="border-t border-line py-3 text-sm text-muted">{{ __('app.levels.soon') }}</p>
                 @endif
             </div>
+        </div>
         </section>
     @endif
 
-    {{-- ================= HOW EVERY CLASS WORKS ================= --}}
-    <section class="border-t border-line">
+    {{-- ================= HOW EVERY CLASS WORKS: one line running through four steps ================= --}}
+    <section class="bg-brand-50">
         <div class="wrap section-y">
-            <h2 class="mb-8 text-3xl font-black">{{ __('app.home2.how_title') }}</h2>
-            <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ([['play', '#E7E0FA'], ['pencil', '#FFF3CC'], ['chart', '#DDE9FB'], ['award', '#E1F3E8']] as $i => [$icon, $tint])
-                    <div class="flex flex-col items-start gap-3">
-                        <span class="flex h-13 w-13 items-center justify-center rounded-2xl text-ink" style="background: {{ $tint }}"><x-svg-icon :name="$icon" :size="24" /></span>
-                        <div class="text-lg font-extrabold">{{ n($i + 1) }}. {{ __('app.home2.how'.($i + 1).'_t') }}</div>
-                        <p class="leading-7 text-muted">{{ __('app.home2.how'.($i + 1)) }}</p>
-                    </div>
-                @endforeach
+            <div class="mx-auto mb-12 max-w-2xl text-center">
+                <h2 class="text-3xl font-black sm:text-4xl">{{ __('app.home2.how_title') }}</h2>
+                <p class="mt-3 text-lg leading-8 text-muted">{{ __('app.home2.how_text') }}</p>
             </div>
+            <ol class="how-line relative grid gap-9 lg:grid-cols-4 lg:gap-6">
+                {{-- The line: down the side on phones, across the middle of the circles on wide screens --}}
+                <li class="how-track" aria-hidden="true"><span class="how-dot"></span></li>
+                @foreach (['play', 'pencil', 'chart', 'award'] as $i => $icon)
+                    <li class="relative z-10 flex items-start gap-5 lg:flex-col lg:items-center lg:gap-5 lg:text-center">
+                        <span @class(['relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[3px] lg:h-20 lg:w-20',
+                            'border-brand-600 bg-white text-brand-600' => $i < 3, 'border-accent-500 bg-accent-400 text-accent-900' => $i === 3])>
+                            <x-svg-icon :name="$icon" :size="28" />
+                            <span class="absolute -top-2 -end-2 flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-sm font-black text-white ring-4 ring-brand-50">{{ n($i + 1) }}</span>
+                        </span>
+                        <div class="min-w-0 pt-1 lg:pt-0">
+                            <h3 class="text-xl font-extrabold">{{ __('app.home2.how'.($i + 1).'_t') }}</h3>
+                            <p class="mt-1.5 leading-7 text-muted lg:mx-auto lg:max-w-[17rem]">{{ __('app.home2.how'.($i + 1)) }}</p>
+                        </div>
+                    </li>
+                @endforeach
+            </ol>
         </div>
     </section>
 
     {{-- ================= MARKETPLACE ================= --}}
-    <section class="bg-brand-50">
+    <section class="bg-white">
         <div class="wrap section-y">
             <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
                 <div class="max-w-2xl">
@@ -150,7 +164,7 @@
     </section>
 
     {{-- ================= FROM LEARNING TO EARNING (motivation without promises) ================= --}}
-    <section id="earn" class="border-t border-line bg-white">
+    <section id="earn" class="border-t border-line bg-ground">
         <div class="wrap section-y">
             <div class="mb-9 max-w-3xl">
                 <div class="mb-2 text-sm font-extrabold uppercase tracking-wider text-brand-600">{{ __('app.home2.earn_kicker') }}</div>
@@ -158,7 +172,7 @@
             </div>
             <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach (['book', 'award', 'search', 'chart'] as $i => $icon)
-                    <li class="relative flex flex-col gap-3 rounded-2xl border border-line bg-ground p-6">
+                    <li class="relative flex flex-col gap-3 rounded-2xl border border-line bg-white p-6">
                         <div class="flex items-center gap-3">
                             <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-400 text-lg font-black text-accent-900">{{ n($i + 1) }}</span>
                             <x-svg-icon :name="$icon" :size="22" class="text-brand-600" />
@@ -173,7 +187,7 @@
     </section>
 
     {{-- ================= WHY ZIRAK ================= --}}
-    <section id="why" class="border-t border-line bg-ground">
+    <section id="why" class="border-t border-line bg-white">
         <div class="wrap section-y">
             <div class="mb-9 max-w-2xl">
                 <div class="mb-2 text-sm font-extrabold uppercase tracking-wider text-brand-600">{{ __('app.home2.why_kicker') }}</div>
