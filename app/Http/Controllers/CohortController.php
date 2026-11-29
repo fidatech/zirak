@@ -21,7 +21,7 @@ class CohortController extends Controller
         $data = $request->validate(['code' => ['required', 'string', 'max:40']]);
         $cohort = $cohorts->join($request->user(), $data['code']);
 
-        return redirect()->route('home')->with('status', __('app.cohort.joined', ['name' => $cohort->name]));
+        return redirect()->route('dashboard')->with('status', __('app.cohort.joined', ['name' => $cohort->name]));
     }
 
     /** "What happened after your certificate?": the learner's own answer, used only in totals. */

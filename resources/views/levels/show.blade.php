@@ -30,44 +30,43 @@
 
             {{-- The one action for this level --}}
             <div id="join" class="scroll-mt-28 rounded-3xl bg-white p-6 text-ink sm:p-7">
-                @if (session('status'))
-                    <p class="mb-4 flex items-start gap-2.5 rounded-xl bg-emerald-50 p-4 font-bold leading-7 text-emerald-800" role="status"><x-svg-icon name="check" :size="20" class="mt-1 shrink-0" />{{ session('status') }}</p>
-                @endif
-                @if ($open)
-                    <div class="text-xl font-black">{{ __('app.levels.start_level', ['n' => n($level->number)]) }}</div>
-                    <p class="mt-2 leading-7 text-muted"><bdi>{{ $level->course->title }}</bdi></p>
-                    <a href="{{ $level->startUrl() }}" class="btn-primary mt-5 flex items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold">{{ __('app.levels.start_now') }}<x-svg-icon name="forward" :size="18" /></a>
-                @else
-                    <div class="text-xl font-black leading-snug">{{ __('app.levels.coming_title') }}</div>
-                    @if ($waiting)
-                        @unless (session('status'))
-                            <p class="mt-3 flex items-start gap-2.5 rounded-xl bg-brand-50 p-4 font-bold leading-7 text-brand-800"><x-svg-icon name="bell" :size="20" class="mt-1 shrink-0" />{{ __('app.levels.notify_on') }}</p>
-                        @endunless
+                @if ($enrolled)
+                    {{-- Already in this level --}}
+                    <div class="flex items-center gap-2 text-xl font-black"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-white"><x-svg-icon name="check" :size="17" /></span>{{ __('app.levels.enrolled_title') }}</div>
+                    @if ($open)
+                        <p class="mt-2 leading-7 text-muted"><bdi>{{ $level->course->title }}</bdi></p>
+                        <a href="{{ $level->startUrl() }}" class="btn-primary mt-5 flex items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold">{{ __('app.levels.continue') }}<x-svg-icon name="forward" :size="18" /></a>
                     @else
-                        <p class="mt-2 leading-7 text-muted">{{ __('app.levels.coming_text') }}</p>
-                        @auth
-                            <form method="POST" action="{{ route('levels.notify', $level->number) }}" class="mt-5">
-                                @csrf
-                                <button class="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold"><x-svg-icon name="bell" :size="19" />{{ __('app.levels.notify_btn') }}</button>
-                            </form>
-                        @else
-                            <form method="GET" action="{{ route('levels.join', $level->number) }}" class="mt-5">
-                                <button class="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold"><x-svg-icon name="bell" :size="19" />{{ __('app.levels.notify_btn') }}</button>
-                            </form>
-                            <p class="mt-2 text-center text-sm text-muted">{{ __('app.levels.notify_guest') }}</p>
-                        @endauth
+                        <p class="mt-2 leading-7 text-muted">{{ __('app.levels.enrolled_soon') }}</p>
+                        <a href="{{ route('dashboard') }}" class="btn-outline mt-5 flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-extrabold">{{ __('app.levels.go_dashboard') }}</a>
                     @endif
+                @else
+                    <div class="text-xl font-black leading-snug">{{ $open ? __('app.levels.start_level', ['n' => n($level->number)]) : __('app.levels.coming_title') }}</div>
+                    @if ($open)<p class="mt-2 leading-7 text-muted"><bdi>{{ $level->course->title }}</bdi></p>@endif
+                    @auth
+                        <form method="POST" action="{{ route('levels.enroll', $level->number) }}" class="mt-5">
+                            @csrf
+                            <button class="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold">{{ __('app.levels.enroll_btn', ['n' => n($level->number)]) }}<x-svg-icon name="forward" :size="18" /></button>
+                        </form>
+                    @else
+                        <form method="GET" action="{{ route('levels.join', $level->number) }}" class="mt-5">
+                            <button class="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold">{{ __('app.levels.enroll_btn', ['n' => n($level->number)]) }}<x-svg-icon name="forward" :size="18" /></button>
+                        </form>
+                    @endauth
+                    <p class="mt-3 text-sm leading-6 text-muted">{{ __('app.levels.enroll_note') }}</p>
+                @endif
+                @unless ($open)
                     <div class="mt-5 border-t border-line pt-4">
                         <div class="font-extrabold">{{ __('app.levels.meanwhile') }}</div>
                         <p class="mt-1 text-sm leading-6 text-muted">{{ __('app.levels.meanwhile_text') }}</p>
                         <div class="mt-3 flex flex-wrap gap-2">
                             @foreach ($levels->filter->isOpen()->take(2) as $other)
-                                <a href="{{ $other->startUrl() }}" class="btn-outline rounded-lg px-4 py-2 text-sm font-bold">{{ __('app.levels.start_level', ['n' => n($other->number)]) }}</a>
+                                <a href="{{ $other->url() }}" class="btn-outline rounded-lg px-4 py-2 text-sm font-bold">{{ __('app.levels.level_n', ['n' => n($other->number)]) }}</a>
                             @endforeach
                             <a href="{{ route('catalog') }}" class="btn-outline rounded-lg px-4 py-2 text-sm font-bold">{{ __('app.nav.all_courses') }}</a>
                         </div>
                     </div>
-                @endif
+                @endunless
             </div>
         </div>
     </section>
@@ -115,14 +114,4 @@
         </div>
     </section>
 
-    <section class="border-t border-line bg-ground">
-        <div class="wrap flex flex-wrap items-center justify-between gap-3 py-6">
-            @if ($previous)
-                <a href="{{ $previous->url() }}" class="flex items-center gap-2 rounded-xl px-3 py-2 font-bold text-brand-700 hover:bg-white"><x-svg-icon name="back" :size="17" />{{ __('app.levels.prev') }}{{ sep() }}{{ $previous->text('title') }}</a>
-            @else<span></span>@endif
-            @if ($next)
-                <a href="{{ $next->url() }}" class="ms-auto flex items-center gap-2 rounded-xl px-3 py-2 font-bold text-brand-700 hover:bg-white">{{ __('app.levels.next') }}{{ sep() }}{{ $next->text('title') }}<x-svg-icon name="forward" :size="17" /></a>
-            @endif
-        </div>
-    </section>
 </x-public-page>

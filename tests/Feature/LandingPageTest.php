@@ -87,9 +87,24 @@ class LandingPageTest extends TestCase
         $this->assertStringNotContainsString('<img', $html); // drawn with CSS, light on mobile data
     }
 
-    public function test_logged_in_students_still_get_their_dashboard(): void
+    public function test_logged_in_people_see_the_website_and_reach_their_own_area_from_its_menu(): void
     {
-        $this->actingAs(User::factory()->create())->get('/')->assertOk()
-            ->assertDontSee('id="levels"', false);
+        $student = User::factory()->create(['locale' => 'en']);
+
+        // The home page is the website for everyone, with an account menu instead of "Log in".
+        $this->actingAs($student)->get('/?lang=en')->assertOk()
+            ->assertSee('id="levels"', false)
+            ->assertSee('href="'.route('dashboard').'"', false)
+            ->assertDontSee('href="'.route('login').'"', false);
+        // So are the other public pages.
+        $this->get('/courses?lang=en')->assertOk()->assertSee('href="'.route('dashboard').'"', false);
+
+        // Their own area lives at /dashboard and needs a login.
+        $this->get('/dashboard?lang=en')->assertOk()->assertSee(__('app.dash.welcome', ['name' => $student->displayName()], 'en'))->assertDontSee('id="levels"', false);
+        $this->post('/logout');
+        $this->get('/dashboard')->assertRedirect('/login');
+
+        // Teachers and admins see links to their panels on the website.
+        $this->actingAs(User::factory()->admin()->create())->get('/?lang=en')->assertOk()->assertSee('href="/admin"', false);
     }
 }

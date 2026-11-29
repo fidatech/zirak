@@ -107,7 +107,7 @@ class EmailAuthTest extends TestCase
         $user = User::factory()->create(['email' => 'ahmad@example.com', 'password' => 'correct-horse-1']);
         $this->post('/login', ['email' => 'ahmad@example.com', 'password' => 'wrong'])->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->post('/login', ['email' => ' Ahmad@Example.com', 'password' => 'correct-horse-1'])->assertRedirect('/');
+        $this->post('/login', ['email' => ' Ahmad@Example.com', 'password' => 'correct-horse-1'])->assertRedirect('/dashboard');
         $this->assertAuthenticatedAs($user);
 
         // Too many wrong passwords: locked for a while, even with the right one.
@@ -172,7 +172,7 @@ class EmailAuthTest extends TestCase
         $this->get('/reset-password/'.$token.'?email=ahmad@example.com')->assertOk()->assertSee(__('app.auth.reset_title'));
         $this->post('/reset-password', ['token' => 'bad', 'email' => 'ahmad@example.com', 'password' => 'new-password-1', 'password_confirmation' => 'new-password-1'])->assertSessionHasErrors('email');
         $this->post('/reset-password', ['token' => $token, 'email' => 'ahmad@example.com', 'password' => 'new-password-1', 'password_confirmation' => 'new-password-1'])->assertRedirect(route('login'));
-        $this->post('/login', ['email' => 'ahmad@example.com', 'password' => 'new-password-1'])->assertRedirect('/');
+        $this->post('/login', ['email' => 'ahmad@example.com', 'password' => 'new-password-1'])->assertRedirect('/dashboard');
     }
 
     public function test_profile_email_change_needs_confirming_again_and_password_can_be_changed(): void

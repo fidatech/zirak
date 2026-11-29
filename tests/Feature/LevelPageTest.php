@@ -35,7 +35,7 @@ class LevelPageTest extends TestCase
             $this->get('/levels/2?lang='.$lang)->assertOk()
                 ->assertSee($level->text('title'))
                 ->assertSee(__('app.levels.coming_title', [], $lang))
-                ->assertSee(__('app.levels.notify_btn', [], $lang));
+                ->assertSee(__('app.levels.enroll_btn', ['n' => n(2)], $lang));
         }
         $this->get('/levels/99')->assertNotFound();
         $this->get('/sitemap.xml')->assertSee(route('levels.show', 2));
@@ -48,30 +48,30 @@ class LevelPageTest extends TestCase
         $level->update(['course_id' => $course->id]);
 
         $this->get('/levels/1?lang=en')->assertOk()
-            ->assertSee(__('app.levels.start_now', [], 'en'))
-            ->assertSee('href="'.route('courses.show', $course).'"', false)
-            ->assertDontSee(__('app.levels.notify_btn', [], 'en'));
+            ->assertSee(__('app.levels.enroll_btn', ['n' => 1], 'en'))
+            ->assertSee('action="'.route('levels.join', 1).'"', false);
         // On the list, the button goes straight to the course.
         $this->get('/levels?lang=en')->assertSee(__('app.levels.start_level', ['n' => 1], 'en'))->assertSee('href="'.route('courses.show', $course).'"', false);
     }
 
-    public function test_a_learner_joins_the_waiting_list_and_is_emailed_once_when_the_level_opens(): void
+    public function test_a_learner_enrolls_in_a_closed_level_and_is_emailed_once_when_it_opens(): void
     {
         Notification::fake();
         $level = AiLevel::active()->where('number', 3)->firstOrFail();
         $level->update(['course_id' => null]);
 
         // A visitor is sent to sign up, and comes back to this level afterwards.
-        $this->post('/levels/3/notify')->assertRedirect('/login');
+        $this->post('/levels/3/enroll')->assertRedirect('/login');
         $this->get('/levels/3/join')->assertRedirect(route('register'));
         $this->assertSame(route('levels.show', 3), session('url.intended'));
 
         $user = User::factory()->create(['locale' => 'en']);
-        $this->actingAs($user)->post('/levels/3/notify')->assertRedirect(route('levels.show', 3));
-        $this->post('/levels/3/notify'); // twice: still one place on the list
+        $this->actingAs($user)->post('/levels/3/enroll')->assertRedirect(route('levels.show', 3));
+        $this->post('/levels/3/enroll'); // twice: still enrolled once
         $this->assertSame(1, LevelInterest::count());
-        $this->get('/levels/3?lang=en')->assertOk()->assertSee(__('app.levels.notify_done', ['n' => 3], 'en')); // right after joining
-        $this->get('/levels/3?lang=en')->assertOk()->assertSee(__('app.levels.notify_on', [], 'en'))->assertDontSee(__('app.levels.notify_btn', [], 'en'));
+        $this->get('/levels/3?lang=en')->assertOk()->assertSee(__('app.levels.enrolled_title', [], 'en'))->assertDontSee(__('app.levels.enroll_btn', ['n' => 3], 'en'));
+        // The level is on their dashboard.
+        $this->get('/dashboard?lang=en')->assertOk()->assertSee(__('app.levels.my_levels', [], 'en'))->assertSee($level->text('title'));
 
         // Nothing is sent while the level is closed.
         $this->artisan('zirak:level-notify')->assertSuccessful();
@@ -81,6 +81,28 @@ class LevelPageTest extends TestCase
         $this->artisan('zirak:level-notify')->assertSuccessful();
         $this->artisan('zirak:level-notify')->assertSuccessful();
         Notification::assertSentToTimes($user, LevelOpened::class, 1);
+    }
+
+    public function test_enrolling_in_an_open_level_starts_its_course_and_several_levels_can_run_side_by_side(): void
+    {
+        $free = Course::published()->where('is_free', true)->firstOrFail();
+        $paid = Course::published()->where('is_free', false)->firstOrFail();
+        AiLevel::active()->where('number', 1)->firstOrFail()->update(['course_id' => $free->id]);
+        AiLevel::active()->where('number', 2)->firstOrFail()->update(['course_id' => $paid->id]);
+        $user = User::factory()->create(['locale' => 'en']);
+
+        // Free level: one press and the course is open.
+        $this->actingAs($user)->post('/levels/1/enroll')->assertRedirect(route('courses.show', $free));
+        $this->assertTrue($user->fresh()->isEnrolledIn($free));
+
+        // A second level at the same time: joined, and the course page offers how to get it (no access yet without paying).
+        $this->post('/levels/2/enroll')->assertRedirect(route('courses.show', $paid));
+        $this->assertFalse($user->fresh()->isEnrolledIn($paid));
+        $this->assertSame(2, LevelInterest::where('user_id', $user->id)->count());
+
+        // Both are on the dashboard, and the first one is still there to continue.
+        $this->get('/dashboard?lang=en')->assertOk()->assertSee(__('app.levels.my_levels', [], 'en'))->assertSee(__('app.levels.join_another', [], 'en'));
+        $this->get('/levels/1?lang=en')->assertOk()->assertSee(__('app.levels.enrolled_title', [], 'en'))->assertSee('href="'.route('courses.show', $free).'"', false);
     }
 
     public function test_the_level_opened_email_reads_well(): void

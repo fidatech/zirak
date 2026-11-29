@@ -65,6 +65,16 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         };
     }
 
+    /** Where this person lands after logging in: their own working area. */
+    public function homeUrl(): string
+    {
+        return match (true) {
+            $this->isAdmin() => url('/admin'),
+            $this->isTeacher() => url('/teach'),
+            default => route('dashboard'),
+        };
+    }
+
     public function isTeacher(): bool
     {
         return $this->role === UserRole::Instructor;
