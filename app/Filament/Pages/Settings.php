@@ -58,6 +58,7 @@ class Settings extends Page
             'plan_enabled' => (bool) $s->get('plan_enabled'),
             'plan_price_afn' => $s->get('plan_price_afn'),
             'plan_teacher_share' => $s->get('plan_teacher_share'),
+            'teacher_share' => $s->get('teacher_share'),
             'mail_mailer' => $s->get('mail_mailer'),
             'mail_from_address' => $s->get('mail_from_address'),
             'mail_from_name' => $s->get('mail_from_name'),
@@ -104,6 +105,12 @@ class Settings extends Page
                     TextInput::make('plan_price_afn')->label('Price per period (AFN)')->numeric()->integer()->minValue(10)->maxValue(1_000_000)->required()->suffix('AFN'),
                     TextInput::make('plan_teacher_share')->label('Teachers\' share of plan money (%)')->numeric()->integer()->minValue(0)->maxValue(100)->required()->suffix('%')
                         ->helperText('Split each month between teachers by lessons that subscribers completed in their courses.'),
+                ]),
+            Section::make('Teacher pay')
+                ->description('What a teacher keeps when a student buys one of their courses. The rest stays with Zirak.')
+                ->schema([
+                    TextInput::make('teacher_share')->label('Teachers\' share of a course sale (%)')->numeric()->integer()->minValue(0)->maxValue(100)->required()->suffix('%')
+                        ->helperText('Used for new sales only; past sales keep the share they were sold with. One course can have its own share: Courses → edit → Teacher share.'),
                 ]),
             Section::make('Videos (Bunny Stream)')
                 ->schema([

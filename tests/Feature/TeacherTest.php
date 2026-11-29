@@ -233,6 +233,7 @@ class TeacherTest extends TestCase
 
     public function test_earnings_are_fixed_at_payment_and_payouts_lower_the_balance(): void
     {
+        config(['zirak.teacher_share' => 70]);
         $course = $this->course($this->teacher, ['status' => CourseStatus::Published, 'teacher_share' => 60]);
         $other = $this->course($this->otherTeacher, ['status' => CourseStatus::Published]); // default 70%
         $buyer = User::factory()->create(['nickname' => 'Shabnam', 'phone' => '+93700000001']);

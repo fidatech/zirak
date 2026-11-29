@@ -14,7 +14,7 @@ return [
 
     // Minimum chapter test score (%) to pass.
     // Teacher's share of each sale, in percent (can be changed per course in admin).
-    'teacher_share' => (int) env('ZIRAK_TEACHER_SHARE', 70),
+    'teacher_share' => (int) env('ZIRAK_TEACHER_SHARE', 55),
 
     // Zirak Plus: one monthly price opens every course while it lasts. HesabPay has no automatic
     // charging, so students pay again to add another period. Teachers share plan money by lessons studied.
@@ -23,7 +23,7 @@ return [
         'price_afn' => (int) env('ZIRAK_PLAN_PRICE_AFN', 999),
         'days' => (int) env('ZIRAK_PLAN_DAYS', 30),
         // Teachers' part of plan money (percent), split by lessons completed by subscribers in their courses.
-        'teacher_share' => (int) env('ZIRAK_PLAN_TEACHER_SHARE', 70),
+        'teacher_share' => (int) env('ZIRAK_PLAN_TEACHER_SHARE', 55),
     ],
 
     'pass_mark' => (int) env('ZIRAK_PASS_MARK', 70),
