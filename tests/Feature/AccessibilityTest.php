@@ -23,7 +23,7 @@ class AccessibilityTest extends TestCase
                 ->assertSee('<main id="main"', false);
         }
 
-        $this->actingAs(User::factory()->create(['locale' => 'en']))->get('/')->assertOk()
+        $this->actingAs(User::factory()->create(['locale' => 'en']))->get('/dashboard')->assertOk()
             ->assertSee('aria-current="page"', false)
             ->assertSee('aria-label="'.__('app.nav.menu', [], 'en').'"', false);
     }

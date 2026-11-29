@@ -41,7 +41,7 @@
 @php
     $user = auth()->user();
     $items = $user
-        ? [['home', 'home', 'nav.home'], ['catalog', 'grid', 'nav.courses'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates'], ['profile', 'user', 'nav.profile']]
+        ? [['dashboard', 'home', 'nav.dashboard'], ['catalog', 'grid', 'nav.courses'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates'], ['profile', 'user', 'nav.profile']]
         : [['home', 'home', 'nav.home'], ['catalog', 'grid', 'nav.courses'], ['levels', 'chart', 'levels.nav'], ['login', 'user', 'nav.login']];
 @endphp
 
@@ -50,7 +50,7 @@
     $isActive = fn (string $route) => request()->routeIs($route) || ($route === 'catalog' && request()->routeIs('catalog.*', 'courses.*', 'chapters.*'));
     $groups = $user
         ? [
-            'app.nav.group_learn' => [['home', 'home', 'nav.home'], ['levels', 'book', 'levels.nav'], ['catalog', 'grid', 'nav.courses'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates']],
+            'app.nav.group_learn' => [['dashboard', 'home', 'nav.dashboard'], ['levels', 'book', 'levels.nav'], ['catalog', 'grid', 'nav.courses'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates']],
             'app.nav.group_account' => array_values(array_filter([['profile', 'user', 'nav.profile'], config('zirak.subscription.enabled') ? ['plans', 'sparkle', 'plan.nav'] : null])),
         ]
         : ['app.nav.group_learn' => array_values(array_filter([['home', 'home', 'nav.home'], ['catalog', 'grid', 'nav.courses'], config('zirak.subscription.enabled') ? ['plans', 'sparkle', 'plan.nav'] : null, ['levels', 'chart', 'levels.nav'], ['login', 'user', 'nav.login']]))];
@@ -78,6 +78,7 @@
         @if ($user)
             <div class="flex flex-col gap-1">
                 <div class="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{{ __('app.nav.group_more') }}</div>
+                <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-slate-600 hover:bg-white/70"><x-svg-icon name="globe" :size="20" />{{ __('app.nav.website') }}</a>
                 @if ($user->isTeacher())
                     <a href="/teach" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-slate-600 hover:bg-white/70"><x-svg-icon name="pencil" :size="20" />{{ __('app.teach.open_area') }}</a>
                 @else

@@ -82,7 +82,7 @@ class AiLevelResource extends Resource
                 TextColumn::make('title')->label('Name (English)')->getStateUsing(fn (AiLevel $r) => $r->content['en']['title'] ?? '—'),
                 TextColumn::make('title_prs')->label('Name (Dari)')->getStateUsing(fn (AiLevel $r) => $r->content['prs']['title'] ?? '—'),
                 TextColumn::make('course.title')->label('Course')->placeholder('Not linked yet')->limit(40),
-                TextColumn::make('interests_count')->counts('interests')->label('Waiting')->tooltip('People who asked to be told when this level opens'),
+                TextColumn::make('interests_count')->counts('interests')->label('Enrolled')->tooltip('Learners who joined this level'),
                 IconColumn::make('is_active')->label('Shown')->boolean(),
             ])
             ->recordActions([EditAction::make()]);

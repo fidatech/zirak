@@ -74,7 +74,24 @@
             <a href="{{ route('catalog') }}" class="flex h-10 w-10 items-center justify-center rounded-xl hover:bg-brand-50 md:hidden" aria-label="{{ __('app.nav.search') }}"><x-svg-icon name="search" :size="20" /></a>
             <x-lang-switch compact />
             @auth
-                <a href="{{ route('home') }}" class="btn-primary hidden whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold sm:block">{{ __('app.nav.my_courses') }}</a>
+                @php($me = auth()->user())
+                {{-- Logged in: the website stays the website; the account menu leads to each person's own area. --}}
+                <div class="relative hidden sm:block" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
+                    <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-haspopup="true" class="flex items-center gap-2 rounded-xl border border-line bg-white py-1.5 ps-1.5 pe-3 text-sm font-bold text-ink hover:border-brand-600">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 font-black text-white">{{ mb_substr($me->displayName(), 0, 1) }}</span>
+                        <span class="max-w-28 truncate">{{ $me->displayName() }}</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-500" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    </button>
+                    <div x-show="open" x-cloak role="menu" class="absolute end-0 top-full z-50 mt-2 w-60 rounded-2xl border border-line bg-white p-2 shadow-xl shadow-slate-900/10">
+                        <a href="{{ route('dashboard') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-bold text-ink hover:bg-brand-50"><x-svg-icon name="home" :size="18" class="text-brand-600" />{{ __('app.nav.dashboard') }}</a>
+                        @if ($me->isTeacher())<a href="/teach" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-ink hover:bg-brand-50"><x-svg-icon name="pencil" :size="18" class="text-brand-600" />{{ __('app.teach.open_area') }}</a>@endif
+                        @if ($me->isAdmin())<a href="/admin" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-ink hover:bg-brand-50"><x-svg-icon name="shield" :size="18" class="text-brand-600" />{{ __('app.nav.admin') }}</a>@endif
+                        <a href="{{ route('profile') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-ink hover:bg-brand-50"><x-svg-icon name="user" :size="18" class="text-brand-600" />{{ __('app.nav.profile') }}</a>
+                        <form method="POST" action="{{ route('logout') }}" data-logout class="mt-1 border-t border-line pt-1">@csrf
+                            <button role="menuitem" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-slate-600 hover:bg-slate-50"><x-svg-icon name="logout" :size="18" />{{ __('app.nav.logout') }}</button>
+                        </form>
+                    </div>
+                </div>
             @else
                 <a href="{{ route('login') }}" class="btn-outline hidden whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold sm:block">{{ __('app.nav.login') }}</a>
                 <a href="{{ route('register') }}" class="btn-primary hidden whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold xl:block">{{ __('app.auth.tab_register') }}</a>
@@ -90,6 +107,9 @@
     {{-- Phone menu --}}
     <div id="site-menu" x-show="menu" x-cloak @click.outside="menu = false" class="max-h-[calc(100dvh-7rem)] overflow-y-auto border-t border-line bg-white lg:hidden">
         <div class="wrap flex flex-col gap-1 py-3 text-[15px] font-semibold">
+            @auth
+                <a href="{{ route('dashboard') }}" class="btn-primary mb-2 flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-extrabold sm:hidden"><x-svg-icon name="home" :size="18" />{{ __('app.nav.dashboard') }}</a>
+            @endauth
             <form method="GET" action="{{ route('catalog') }}" role="search" class="mb-2 md:hidden">
                 <x-search-box class="bg-ground" />
             </form>

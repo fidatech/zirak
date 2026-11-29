@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Lesson;
+use App\Models\LevelInterest;
 use App\Models\Outcome;
 use App\Services\ProgressService;
 use App\Support\Faq;
@@ -17,46 +18,53 @@ use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(Request $request, ProgressService $progress): View
+    /** The website's home page: the same for visitors and for people who are logged in. */
+    public function site(): View
+    {
+        $categories = Category::active()->withCount(['courses' => fn ($q) => $q->published()])->get();
+
+        $featured = Course::published()->forCards()->orderByDesc('is_featured')->latest('published_at')->take(6)->get();
+
+        $stats = [
+            'courses' => Course::published()->count(),
+            'lessons' => Lesson::whereHas('chapter.course', fn ($q) => $q->published())->count(),
+            'subjects' => $categories->where('courses_count', '>', 0)->count(),
+        ];
+
+        $levels = AiLevel::active()->with('course.chapters.lessons')->get();
+        $first = $levels->first();
+        $firstCourse = $first?->course?->status === CourseStatus::Published ? $first->course : null;
+        $firstLessons = $firstCourse ? $firstCourse->chapters->flatMap->lessons->take(8) : collect();
+        $previewIds = $firstCourse ? $firstCourse->previewLessonIds() : [];
+
+        seo()->index()->title(__('app.seo.home_title'))->describe(__('app.seo.home_desc'))
+            ->schema(Seo::organization())
+            ->schema([
+                '@type' => 'WebSite', '@id' => url('/').'#website', 'url' => url('/'), 'name' => 'Zirak', 'alternateName' => 'زیرک',
+                'inLanguage' => ['fa-AF', 'ps', 'en'], 'publisher' => ['@id' => url('/').'#organization'],
+                'potentialAction' => ['@type' => 'SearchAction', 'target' => route('catalog').'?q={search_term_string}', 'query-input' => 'required name=search_term_string'],
+            ])
+            ->schema(Faq::schema());
+        if ($levels->isNotEmpty()) {
+            seo()->schema([
+                '@type' => 'ItemList', 'name' => __('app.levels.kicker'), 'numberOfItems' => $levels->count(),
+                'itemListElement' => $levels->values()->map(fn (AiLevel $l, $i) => [
+                    '@type' => 'ListItem', 'position' => $i + 1, 'url' => $l->url(),
+                    'name' => __('app.levels.level_n', ['n' => $l->number]).': '.$l->text('title'), 'description' => $l->text('who'),
+                ])->all(),
+            ]);
+        }
+
+        return view('home.guest', compact('categories', 'featured', 'stats', 'levels', 'first', 'firstCourse', 'firstLessons', 'previewIds'));
+
+    }
+
+    /** The learner's own area: what they joined, where they stopped, what to do next. */
+    public function dashboard(Request $request, ProgressService $progress): View
     {
         $categories = Category::active()->withCount(['courses' => fn ($q) => $q->published()])->get();
         $user = $request->user();
-
-        if (! $user) {
-            $featured = Course::published()->forCards()->orderByDesc('is_featured')->latest('published_at')->take(6)->get();
-
-            $stats = [
-                'courses' => Course::published()->count(),
-                'lessons' => Lesson::whereHas('chapter.course', fn ($q) => $q->published())->count(),
-                'subjects' => $categories->where('courses_count', '>', 0)->count(),
-            ];
-
-            $levels = AiLevel::active()->with('course.chapters.lessons')->get();
-            $first = $levels->first();
-            $firstCourse = $first?->course?->status === CourseStatus::Published ? $first->course : null;
-            $firstLessons = $firstCourse ? $firstCourse->chapters->flatMap->lessons->take(8) : collect();
-            $previewIds = $firstCourse ? $firstCourse->previewLessonIds() : [];
-
-            seo()->index()->title(__('app.seo.home_title'))->describe(__('app.seo.home_desc'))
-                ->schema(Seo::organization())
-                ->schema([
-                    '@type' => 'WebSite', '@id' => url('/').'#website', 'url' => url('/'), 'name' => 'Zirak', 'alternateName' => 'زیرک',
-                    'inLanguage' => ['fa-AF', 'ps', 'en'], 'publisher' => ['@id' => url('/').'#organization'],
-                    'potentialAction' => ['@type' => 'SearchAction', 'target' => route('catalog').'?q={search_term_string}', 'query-input' => 'required name=search_term_string'],
-                ])
-                ->schema(Faq::schema());
-            if ($levels->isNotEmpty()) {
-                seo()->schema([
-                    '@type' => 'ItemList', 'name' => __('app.levels.kicker'), 'numberOfItems' => $levels->count(),
-                    'itemListElement' => $levels->values()->map(fn (AiLevel $l, $i) => [
-                        '@type' => 'ListItem', 'position' => $i + 1, 'url' => $l->url(),
-                        'name' => __('app.levels.level_n', ['n' => $l->number]).': '.$l->text('title'), 'description' => $l->text('who'),
-                    ])->all(),
-                ]);
-            }
-
-            return view('home.guest', compact('categories', 'featured', 'stats', 'levels', 'first', 'firstCourse', 'firstLessons', 'previewIds'));
-        }
+        seo()->title(__('app.nav.dashboard').sep().__('app.brand'));
 
         $myCourses = $user->courses()->with('category')->latest('enrollments.updated_at')->get()
             ->map(fn (Course $c) => ['course' => $c, 'state' => $progress->courseState($user, $c)]);
@@ -71,6 +79,8 @@ class HomeController extends Controller
 
         return view('home.dashboard', [
             'askOutcome' => $askOutcome,
+            // Levels the learner joined: several can be open at once, and they move between them freely.
+            'myLevels' => LevelInterest::where('user_id', $user->id)->with('level.course')->latest()->get()->pluck('level')->filter()->sortBy('number')->values(),
             'categories' => $categories,
             'myCourses' => $myCourses,
             'next' => $next,

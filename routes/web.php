@@ -23,7 +23,8 @@ use App\Http\Controllers\TutorController;
 use App\Http\Controllers\VideoUploadController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', HomeController::class)->name('home');
+Route::get('/', [HomeController::class, 'site'])->name('home');
+Route::get('/dashboard', [HomeController::class, 'dashboard'])->middleware('auth')->name('dashboard');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots']);
 Route::get('/llms.txt', [SeoController::class, 'llms']);
@@ -54,7 +55,7 @@ Route::get('/plans', [PlanController::class, 'show'])->name('plans');
 Route::get('/levels', LevelController::class)->name('levels');
 Route::get('/levels/{number}', [LevelController::class, 'show'])->whereNumber('number')->name('levels.show');
 Route::get('/levels/{number}/join', [LevelController::class, 'join'])->whereNumber('number')->name('levels.join');
-Route::post('/levels/{number}/notify', [LevelController::class, 'notify'])->whereNumber('number')->middleware(['auth', 'throttle:20,10'])->name('levels.notify');
+Route::post('/levels/{number}/enroll', [LevelController::class, 'enroll'])->whereNumber('number')->middleware(['auth', 'throttle:30,10'])->name('levels.enroll');
 
 // Lesson pages are public so anyone can watch the free previews; the controller locks the rest.
 Route::get('/courses/{course}/chapters/{chapter}/{tab?}', [ChapterController::class, 'show'])

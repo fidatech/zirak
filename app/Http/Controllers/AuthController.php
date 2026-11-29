@@ -109,7 +109,7 @@ class AuthController extends Controller
             return redirect()->route('email.confirm');
         }
 
-        return redirect()->intended(route('home'));
+        return redirect()->intended($request->user()->homeUrl());
     }
 
     // ---------- Email confirmation ----------
@@ -121,7 +121,7 @@ class AuthController extends Controller
             return redirect()->route('email.add');
         }
 
-        return $user->hasConfirmedEmail() ? redirect()->intended(route('home')) : view('auth.confirm', ['email' => $user->email]);
+        return $user->hasConfirmedEmail() ? redirect()->intended($user->homeUrl()) : view('auth.confirm', ['email' => $user->email]);
     }
 
     public function confirm(Request $request): RedirectResponse
@@ -133,14 +133,14 @@ class AuthController extends Controller
             $this->codes->confirm($user, preg_replace('/\D/', '', Digits::toLatin($request->input('code'))));
         }
 
-        return redirect()->intended(route('home'))->with('status', __('app.auth.confirmed'));
+        return redirect()->intended($request->user()->homeUrl())->with('status', __('app.auth.confirmed'));
     }
 
     public function resend(Request $request): RedirectResponse
     {
         $user = $request->user();
         if ($user->hasConfirmedEmail() || blank($user->email)) {
-            return redirect()->route('home');
+            return redirect()->to($request->user()->homeUrl());
         }
         $this->codes->send($user, (string) $request->ip());
 
@@ -152,7 +152,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
 
-        return $user->hasConfirmedEmail() ? redirect()->route('home') : view('auth.add-email', ['user' => $user]);
+        return $user->hasConfirmedEmail() ? redirect()->to($user->homeUrl()) : view('auth.add-email', ['user' => $user]);
     }
 
     public function addEmail(Request $request): RedirectResponse

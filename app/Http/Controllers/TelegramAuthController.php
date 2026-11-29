@@ -37,7 +37,7 @@ class TelegramAuthController extends Controller
             $request->session()->forget('telegram_token');
             $request->session()->regenerate();
 
-            return response()->json(['status' => 'done', 'redirect' => redirect()->intended(route('home'))->getTargetUrl()]);
+            return response()->json(['status' => 'done', 'redirect' => redirect()->intended(auth()->user()?->homeUrl() ?? route('home'))->getTargetUrl()]);
         }
 
         return response()->json(['status' => $result['status']]);

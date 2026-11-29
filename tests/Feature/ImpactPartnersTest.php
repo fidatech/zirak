@@ -75,9 +75,9 @@ class ImpactPartnersTest extends TestCase
         $this->get('/join')->assertRedirect('/login');
         $this->actingAs($shabnam)->get('/join?lang=en')->assertOk()->assertSee(__('app.cohort.title', [], 'en'));
         $this->post('/join', ['code' => 'nope'])->assertSessionHasErrors('code');
-        $this->post('/join', ['code' => ' herat1 '])->assertRedirect(route('home'));
+        $this->post('/join', ['code' => ' herat1 '])->assertRedirect(route('dashboard'));
         $this->assertSame('cohort', Enrollment::where('user_id', $shabnam->id)->where('course_id', $course->id)->value('source'));
-        $this->post('/join', ['code' => 'HERAT1'])->assertRedirect(route('home')); // again: still one seat used
+        $this->post('/join', ['code' => 'HERAT1'])->assertRedirect(route('dashboard')); // again: still one seat used
         $this->assertSame(1, $cohort->users()->count());
 
         // The only seat is taken.
@@ -99,15 +99,15 @@ class ImpactPartnersTest extends TestCase
         $course = Course::published()->firstOrFail();
         $certificate = Certificate::create(['user_id' => $user->id, 'course_id' => $course->id, 'code' => 'ZRK-26-TEST01', 'name_on_certificate' => 'Test Learner', 'type' => $course->certificate_type, 'issued_at' => now()->subDays(5)]);
 
-        $this->actingAs($user)->get('/?lang=en')->assertOk()->assertDontSee(__('app.outcome.title', [], 'en'));
+        $this->actingAs($user)->get('/dashboard?lang=en')->assertOk()->assertDontSee(__('app.outcome.title', [], 'en'));
 
         $certificate->update(['issued_at' => now()->subDays(40)]);
-        $this->get('/?lang=en')->assertOk()->assertSee(__('app.outcome.title', [], 'en'));
+        $this->get('/dashboard?lang=en')->assertOk()->assertSee(__('app.outcome.title', [], 'en'));
 
         $this->post('/outcome', ['status' => 'astronaut'])->assertSessionHasErrors('status');
         $this->post('/outcome', ['status' => 'freelance', 'earned' => '1'])->assertRedirect();
         $this->assertTrue(Outcome::where('user_id', $user->id)->firstOrFail()->earned);
-        $this->get('/?lang=en')->assertOk()->assertDontSee(__('app.outcome.title', [], 'en'));
+        $this->get('/dashboard?lang=en')->assertOk()->assertDontSee(__('app.outcome.title', [], 'en'));
     }
 
     public function test_gender_and_province_are_optional_profile_fields(): void

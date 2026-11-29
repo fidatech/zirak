@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\AiLevel;
 use App\Models\LevelInterest;
+use App\Services\Payments\CheckoutService;
+use App\Services\SubscriptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -53,21 +55,31 @@ class LevelController extends Controller
             'levels' => $levels,
             'previous' => $levels->where('number', '<', $level->number)->last(),
             'next' => $levels->where('number', '>', $level->number)->first(),
-            'waiting' => $request->user() ? $level->interests()->where('user_id', $request->user()->id)->exists() : false,
+            'enrolled' => $request->user() ? $level->interests()->where('user_id', $request->user()->id)->exists() : false,
             'lessons' => $level->isOpen() ? $level->course->chapters->flatMap->lessons->take(8) : collect(),
         ]);
     }
 
-    /** "Tell me when it opens": puts the learner on the level's waiting list (once). */
-    public function notify(Request $request, int $number): RedirectResponse
+    /**
+     * Join a level with one press. A learner can be in several levels at once and move between them freely.
+     * Open level: a free course (or an active Zirak Plus plan) starts straight away; otherwise the course page shows how to get it.
+     * Closed level: they are enrolled now and told by email the day its classes open.
+     */
+    public function enroll(Request $request, int $number, CheckoutService $checkout, SubscriptionService $plans): RedirectResponse
     {
-        $level = AiLevel::active()->where('number', $number)->firstOrFail();
-        if ($level->isOpen()) {
-            return redirect($level->startUrl());
-        }
-        LevelInterest::firstOrCreate(['ai_level_id' => $level->id, 'user_id' => $request->user()->id]);
+        $user = $request->user();
+        $level = AiLevel::active()->with('course')->where('number', $number)->firstOrFail();
+        LevelInterest::firstOrCreate(['ai_level_id' => $level->id, 'user_id' => $user->id]);
+        $done = __('app.levels.enrolled_done', ['n' => n($level->number)]);
 
-        return redirect($level->url())->with('status', __('app.levels.notify_done', ['n' => n($level->number)]));
+        if (! $level->isOpen()) {
+            return redirect($level->url())->with('status', $done);
+        }
+        if (! $user->isEnrolledIn($level->course)) {
+            $level->course->is_free ? $checkout->start($user, $level->course, null) : $plans->useFor($user, $level->course);
+        }
+
+        return redirect()->route('courses.show', $level->course)->with('status', $done);
     }
 
     /** For visitors: sign up first, then come back to this level. */

@@ -18,6 +18,8 @@ return [
     'questions' => 'questions',
 
     'nav' => [
+        'dashboard' => 'My dashboard',
+        'website' => 'Website',
         'clear_search' => 'Clear search',
         'skip' => 'Skip to content',
         'menu' => 'Main menu',
@@ -525,6 +527,16 @@ return [
         'see_all' => 'See all',
     ],
     'levels' => [
+        'enroll_btn' => 'Enroll in Level :n',
+        'enroll_note' => 'Joining takes one press. You can be in more than one level and move between them whenever you like; your progress is kept.',
+        'enrolled_title' => 'You are in this level',
+        'enrolled_soon' => 'Its classes are being prepared. We will email you the day they open, and the level is already on your dashboard.',
+        'enrolled_done' => 'You are enrolled in Level :n.',
+        'continue' => 'Continue',
+        'my_levels' => 'My levels',
+        'join_another' => 'Join another level',
+        'status_soon' => 'Classes are being prepared',
+        'go_dashboard' => 'Go to my dashboard',
         'view' => 'See Level :n',
         'all' => 'All levels',
         'open_badge' => 'Open now',

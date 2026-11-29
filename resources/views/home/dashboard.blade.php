@@ -4,10 +4,6 @@
 <x-layouts.app>
     <div class="wrap flex flex-col gap-5 py-5 lg:py-7">
 
-        @if (session('status'))
-            <p class="flex items-start gap-3 rounded-2xl bg-emerald-50 p-4 font-bold text-emerald-800" role="status"><x-svg-icon name="check" :size="20" class="mt-0.5 shrink-0" />{{ session('status') }}</p>
-        @endif
-
         {{-- Asked once, some weeks after the first certificate --}}
         @if ($askOutcome ?? false)
             <form method="POST" action="{{ route('outcome.store') }}" class="flex flex-col gap-4 rounded-2xl border border-accent-400 bg-accent-100 p-5">
@@ -47,6 +43,25 @@
                         <p class="mt-1 text-sm text-slate-600 sm:text-base">{{ __('app.dash.welcome_text') }}</p>
                     </div>
                 </section>
+
+                {{-- Levels the learner joined: move between them at any time --}}
+                @if (($myLevels ?? collect())->isNotEmpty())
+                    <section class="rounded-2xl border border-line bg-white p-5">
+                        <div class="mb-3 flex items-center justify-between gap-3">
+                            <h2 class="text-lg font-black">{{ __('app.levels.my_levels') }}</h2>
+                            <a href="{{ route('levels') }}" class="text-sm font-bold text-brand-700 hover:underline">{{ __('app.levels.join_another') }}</a>
+                        </div>
+                        <ul class="flex flex-col gap-2">
+                            @foreach ($myLevels as $level)
+                                <li class="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 font-black text-white">{{ n($level->number) }}</span>
+                                    <span class="min-w-0 flex-1"><span class="block truncate font-extrabold">{{ $level->text('title') }}</span><span class="text-sm text-muted">{{ $level->isOpen() ? __('app.levels.open_badge') : __('app.levels.status_soon') }}</span></span>
+                                    <a href="{{ $level->isOpen() ? $level->startUrl() : $level->url() }}" @class(['shrink-0 rounded-lg px-4 py-2 text-sm font-extrabold', 'btn-primary' => $level->isOpen(), 'btn-outline' => ! $level->isOpen()])>{{ $level->isOpen() ? __('app.levels.continue') : __('app.levels.view', ['n' => n($level->number)]) }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
 
                 {{-- Continue learning --}}
                 @if ($next)
