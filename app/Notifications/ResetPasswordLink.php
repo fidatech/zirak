@@ -19,7 +19,7 @@ class ResetPasswordLink extends Notification
     {
         return (new MailMessage)
             ->subject(__('app.mail.reset_subject'))
-            ->view('mail.message', [
+            ->view(['mail.message', 'mail.message-text'], [
                 'heading' => __('app.mail.reset_heading'),
                 'lines' => [__('app.mail.reset_text', ['minutes' => n(config('auth.passwords.users.expire'))])],
                 'button' => [__('app.mail.reset_button'), route('password.reset', ['token' => $this->token, 'email' => $notifiable->email])],

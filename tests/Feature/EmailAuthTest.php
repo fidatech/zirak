@@ -196,7 +196,7 @@ class EmailAuthTest extends TestCase
         app()->setLocale('prs');
         $mail = (new ConfirmEmailCode('123456'))->toMail($user);
         $this->assertSame(__('app.mail.code_subject', ['code' => '123456'], 'prs'), $mail->subject);
-        $html = view($mail->view, $mail->viewData)->render();
+        $html = view($mail->view[0], $mail->viewData)->render();
         $this->assertStringContainsString('dir="rtl"', $html);
         $this->assertStringContainsString('123456', $html);
         $this->assertSame('prs', $user->preferredLocale());
@@ -249,5 +249,16 @@ class EmailAuthTest extends TestCase
             ->set('data.mail_mailer', 'smtp')->set('data.mail_host', 'mail.zirak.af')->set('data.mail_port', 465)->set('data.mail_username', 'no-reply@zirak.af')
             ->call('testEmail')
             ->assertNotified('One thing is missing');
+    }
+
+    public function test_emails_carry_a_plain_text_copy_as_well_as_html(): void
+    {
+        app()->setLocale('en');
+        $mail = (new ConfirmEmailCode('123456'))->toMail(User::factory()->make());
+
+        $this->assertSame(['mail.message', 'mail.message-text'], $mail->view);
+        $text = view('mail.message-text', $mail->viewData)->render();
+        $this->assertStringContainsString('123456', $text);
+        $this->assertStringNotContainsString('<', $text);
     }
 }
