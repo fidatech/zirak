@@ -38,13 +38,24 @@ class CommunityTest extends TestCase
     public function test_only_people_in_the_class_can_read_and_write_its_community(): void
     {
         $this->get(route('community.show', $this->course))->assertRedirect('/login');
-        $this->actingAs(User::factory()->create())->get(route('community.show', $this->course))->assertForbidden();
+        $outsider = User::factory()->create(['locale' => 'en']);
+        $this->actingAs($outsider)->get(route('community.show', $this->course))->assertRedirect(route('community'));
+        $this->get(route('community.feed', $this->course))->assertForbidden();
+        $this->post(route('community.store', $this->course), ['body' => 'Let me in'])->assertForbidden();
+        // The outsider sees every community listed, but locked, with a way to enrol.
+        $this->get(route('community').'?lang=en')->assertOk()->assertSee($this->course->title)->assertSee(__('app.community.enroll_to_join', [], 'en'))
+            ->assertDontSee('href="'.route('community.show', $this->course).'"', false);
 
         $this->actingAs($this->student);
         foreach (['prs', 'ps', 'en'] as $lang) {
             $this->get(route('community').'?lang='.$lang)->assertOk()->assertSee(__('app.community.title', [], $lang))->assertSee($this->course->title);
-            $this->get(route('community.show', $this->course).'?lang='.$lang)->assertOk()->assertSee(__('app.community.rules_title', [], $lang));
         }
+        // A member opens their own community; the others stay locked. The sidebar is for learning only.
+        $other = Course::published()->where('id', '!=', $this->course->id)->firstOrFail();
+        $this->get(route('community').'?lang=en')->assertSee('href="'.route('community.show', $this->course).'"', false)
+            ->assertSee($other->title)->assertDontSee('href="'.route('community.show', $other).'"', false)
+            ->assertDontSee(route('teach.apply'))->assertSee(__('app.nav.website', [], 'en'));
+        $this->get(route('community.show', $this->course).'?lang='.$lang)->assertOk()->assertSee(__('app.community.rules_title', [], $lang));
 
         $this->postJson(route('community.store', $this->course), ['body' => 'Salam class, who is on lesson two?'])->assertOk();
         $this->getJson(route('community.feed', $this->course).'?after=0')->assertOk()->assertJsonPath('last', CommunityMessage::firstOrFail()->id)
