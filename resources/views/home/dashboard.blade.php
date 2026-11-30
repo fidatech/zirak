@@ -106,8 +106,8 @@
                             @foreach ($myLevels as $level)
                                 <li class="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
                                     <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-600 font-black text-white">{{ n($level->number) }}</span>
-                                    <span class="min-w-0 flex-1"><span class="block truncate font-extrabold">{{ $level->text('title') }}</span><span class="text-sm text-muted">{{ $level->isOpen() ? __('app.levels.open_badge') : __('app.levels.status_soon') }}</span></span>
-                                    <a href="{{ $level->isOpen() ? $level->startUrl() : $level->url() }}" @class(['shrink-0 rounded-lg px-4 py-2 text-sm font-extrabold', 'btn-primary' => $level->isOpen(), 'btn-outline' => ! $level->isOpen()])>{{ $level->isOpen() ? __('app.levels.continue') : __('app.levels.view', ['n' => n($level->number)]) }}</a>
+                                    <span class="min-w-0 flex-1"><span class="block truncate font-extrabold">{{ $level->text('title') }}</span><span class="text-sm text-muted">{{ ! $level->isOpen() ? __('app.levels.status_soon') : ($level->joinedBy($user) ? __('app.join.enrolled_tag') : __('app.learn.need_plus')) }}</span></span>
+                                    <a href="{{ $level->joinedBy($user) ? $level->continueUrl() : $level->url() }}" @class(['shrink-0 rounded-lg px-4 py-2 text-sm font-extrabold', 'btn-primary' => $level->joinedBy($user) && $level->isOpen(), 'btn-outline' => ! ($level->joinedBy($user) && $level->isOpen())])>{{ $level->joinedBy($user) && $level->isOpen() ? __('app.levels.continue') : __('app.levels.view', ['n' => n($level->number)]) }}</a>
                                 </li>
                             @endforeach
                         </ul>
@@ -120,7 +120,7 @@
                         <div class="flex flex-col divide-y divide-slate-100">
                             @foreach ($myCourses as $row)
                                 @php([$soft] = $row['course']->category->palette())
-                                <a href="{{ route('courses.show', $row['course']) }}" class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                                <a href="{{ route('courses.continue', $row['course']) }}" class="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                                     <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" style="background: {{ $soft }}"><x-subject-art :category="$row['course']->category" :size="32" /></span>
                                     <div class="min-w-0 flex-1">
                                         <div class="truncate font-bold"><bdi>{{ $row['course']->title }}</bdi></div>

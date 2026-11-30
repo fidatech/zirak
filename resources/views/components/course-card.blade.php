@@ -31,7 +31,7 @@
             @if ($course->is_free)
                 <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-sm font-black text-emerald-700">{{ __('app.free') }}</span>
             @else
-                <span class="text-base font-black">{{ afn($course->price_afn) }}</span>
+                <span class="text-base font-black">{{ $course->priceLabel() }}</span>
             @endif
             <x-svg-icon name="forward" :size="18" class="text-brand-600 opacity-0 transition group-hover:opacity-100 rtl:rotate-180" />
         </div>

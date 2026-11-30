@@ -83,6 +83,17 @@ class CourseController extends Controller
         ]);
     }
 
+    /** "Open my class": straight to the lesson (or practice, or test) where the student stopped. */
+    public function continue(Request $request, Course $course, ProgressService $progress): RedirectResponse
+    {
+        if (! $request->user()->isEnrolledIn($course)) {
+            return redirect()->route('courses.show', $course);
+        }
+        $next = $progress->courseState($request->user(), $course)['next'];
+
+        return $next ? redirect()->route('chapters.show', [$course, $next['chapter'], $next['tab']]) : redirect()->route('courses.show', $course);
+    }
+
     /** The first thing a new student of a class sees: a welcome, and exactly what to do next. */
     public function welcome(Request $request, Course $course, ProgressService $progress): View|RedirectResponse
     {

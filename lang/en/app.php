@@ -1034,6 +1034,10 @@ return [
         'helper_how' => 'Write 25 helpful messages in your class communities',
     ],
     'learn' => [
+        'need_plus' => 'Needs Zirak Plus',
+        'need_plus_text' => 'You asked to join these levels. Subscribe to Zirak Plus and you are enrolled as soon as you pay.',
+        'no_lessons_title' => 'Lessons are being added',
+        'no_lessons_text' => 'You are enrolled in this class. Its first lessons are being prepared and will appear here; we will email you when they are ready. Meanwhile, say hello in the class community.',
         'title' => 'My classes',
         'intro' => 'Every class you joined is here. Study one, pause it and start another whenever you like: your place is kept in each.',
         'active' => 'Studying now',

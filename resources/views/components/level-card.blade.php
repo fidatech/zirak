@@ -48,7 +48,7 @@
             {{-- In the level already: continue. Otherwise its own page, where one press enrols (or joins the list for a level that is not open yet). --}}
             @php($joined = $level->joinedBy(auth()->user()))
             @if ($joined && $level->isOpen())
-                <a href="{{ $level->startUrl() }}" class="btn-primary flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 font-extrabold"><x-svg-icon name="check" :size="16" />{{ __('app.join.continue_level', ['n' => n($level->number)]) }}</a>
+                <a href="{{ $level->continueUrl() }}" class="btn-primary flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 font-extrabold"><x-svg-icon name="check" :size="16" />{{ __('app.join.continue_level', ['n' => n($level->number)]) }}</a>
             @elseif ($joined)
                 <a href="{{ $level->url() }}" class="btn-outline flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 font-extrabold"><x-svg-icon name="check" :size="16" />{{ __('app.join.enrolled_tag') }}</a>
             @else

@@ -45,10 +45,12 @@
                     <p class="mt-3 text-lg font-extrabold leading-snug text-brand-700">
                         @if ($level){{ __('app.levels.level_n', ['n' => n($level->number)]) }}{{ sep() }}@endif<bdi>{{ $course->title }}</bdi>
                     </p>
-                    <p class="mx-auto mt-2 max-w-xl leading-7 text-slate-600">{{ __('app.join.welcome_text') }}</p>
+                    <p class="mx-auto mt-2 max-w-xl leading-7 text-slate-600">{{ $first ? __('app.join.welcome_text') : __('app.learn.no_lessons_text') }}</p>
                     <p class="mt-1 text-sm font-semibold text-slate-600">{{ __('app.join.meta', ['chapters' => n($course->chapters->count()), 'lessons' => n($lessonCount)]) }}@if ($onPlan){{ sep() }}{{ __('app.join.included') }}@endif</p>
                     <div class="mt-5 flex flex-col items-stretch justify-center gap-3 sm:flex-row">
-                        <a href="{{ $startUrl }}" class="btn-primary flex items-center justify-center gap-2 rounded-xl px-7 py-4 text-lg font-extrabold"><x-svg-icon name="play" :size="18" />{{ __('app.join.start') }}</a>
+                        @if ($first)
+                            <a href="{{ $startUrl }}" class="btn-primary flex items-center justify-center gap-2 rounded-xl px-7 py-4 text-lg font-extrabold"><x-svg-icon name="play" :size="18" />{{ __('app.join.start') }}</a>
+                        @endif
                         <a href="{{ route('community.show', $course) }}" class="btn-outline flex items-center justify-center gap-2 rounded-xl px-6 py-4 font-extrabold"><x-svg-icon name="chat" :size="18" />{{ __('app.join.hello') }}</a>
                     </div>
                 </div>

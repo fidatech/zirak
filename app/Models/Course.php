@@ -109,9 +109,22 @@ class Course extends Model
     }
 
     /** What course cards show: teacher, lesson count and length, student count. */
+    /** "Free", its own price, or "Zirak Plus" for a class that is not sold on its own. */
+    public function priceLabel(): string
+    {
+        return $this->is_free ? __('app.free') : ($this->price_afn > 0 ? afn($this->price_afn) : __('app.plan.name'));
+    }
+
+    /** Can this class be bought alone (as well as opened with Zirak Plus)? */
+    public function soldAlone(): bool
+    {
+        return ! $this->is_free && $this->price_afn > 0;
+    }
+
     public function scopeForCards($query)
     {
-        return $query->with(['category', 'teacher'])
+        // Cards advertise something to study: a class whose lessons are still being added is not listed yet.
+        return $query->whereHas('lessons')->with(['category', 'teacher'])
             ->withCount(['lessons', 'enrollments'])
             ->withSum('lessons', 'duration_seconds');
     }

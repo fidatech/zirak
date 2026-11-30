@@ -9,7 +9,7 @@
             </h1>
             <p class="mt-2 text-lg leading-8 text-slate-600">{{ __('app.join.gate_text') }}</p>
 
-            <div @class(['mt-6 grid gap-4', 'md:grid-cols-2' => $planOn])>
+            <div @class(['mt-6 grid gap-4', 'md:grid-cols-2' => $planOn && $course->soldAlone()])>
                 @if ($planOn)
                     <section class="flex flex-col gap-3 rounded-2xl border-2 border-brand-600 bg-white p-5 sm:p-6" aria-labelledby="join-plus">
                         <span class="self-start rounded-full bg-accent-400 px-3 py-1 text-xs font-extrabold text-accent-900">{{ __('app.join.plus_badge') }}</span>
@@ -24,9 +24,10 @@
                         <p class="text-sm leading-6 text-slate-600">{{ __('app.join.plus_after') }}</p>
                     </section>
                 @endif
+                @if ($course->soldAlone())
                 <section class="flex flex-col gap-3 rounded-2xl border border-line bg-white p-5 sm:p-6" aria-labelledby="join-single">
                     <h2 id="join-single" class="text-xl font-black @if ($planOn) md:mt-9 @endif">{{ __('app.join.single_title') }}</h2>
-                    <div class="text-3xl font-black">{{ afn($course->price_afn) }}</div>
+                    <div class="text-3xl font-black">{{ $course->priceLabel() }}</div>
                     <p class="leading-7 text-slate-700">{{ __('app.join.single_text') }}</p>
                     <form method="POST" action="{{ route('courses.purchase', $course) }}" class="mt-auto flex flex-col gap-3 pt-2">
                         @csrf
@@ -37,6 +38,7 @@
                         <button @class(['w-full rounded-xl px-6 py-3.5 text-lg font-extrabold', 'btn-outline' => $planOn, 'btn-primary' => ! $planOn])>{{ __('app.join.single_btn') }}</button>
                     </form>
                 </section>
+                @endif
             </div>
         </div>
     </div>

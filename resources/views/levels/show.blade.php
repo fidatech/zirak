@@ -35,7 +35,7 @@
                     <div class="flex items-center gap-2 text-xl font-black"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-white"><x-svg-icon name="check" :size="17" /></span>{{ __('app.levels.enrolled_title') }}</div>
                     @if ($open)
                         <p class="mt-2 leading-7 text-muted"><bdi>{{ $level->course->title }}</bdi></p>
-                        <a href="{{ $level->startUrl() }}" class="btn-primary mt-5 flex items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold">{{ __('app.levels.continue') }}<x-svg-icon name="forward" :size="18" /></a>
+                        <a href="{{ $level->continueUrl() }}" class="btn-primary mt-5 flex items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold">{{ __('app.levels.continue') }}<x-svg-icon name="forward" :size="18" /></a>
                         <a href="{{ route('community.show', $level->course) }}" class="btn-outline mt-3 flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-extrabold"><x-svg-icon name="chat" :size="17" />{{ __('app.learn.community_open') }}</a>
                     @else
                         <p class="mt-2 leading-7 text-muted">{{ __('app.levels.enrolled_soon') }}</p>

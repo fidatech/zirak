@@ -102,7 +102,7 @@ class LevelPageTest extends TestCase
 
         // Both are on the dashboard, and the first one is still there to continue.
         $this->get('/dashboard?lang=en')->assertOk()->assertSee(__('app.levels.my_levels', [], 'en'))->assertSee(__('app.levels.join_another', [], 'en'));
-        $this->get('/levels/1?lang=en')->assertOk()->assertSee(__('app.levels.enrolled_title', [], 'en'))->assertSee('href="'.route('courses.show', $free).'"', false);
+        $this->get('/levels/1?lang=en')->assertOk()->assertSee(__('app.levels.enrolled_title', [], 'en'))->assertSee('href="'.route('courses.continue', $free).'"', false);
     }
 
     public function test_the_level_opened_email_reads_well(): void
