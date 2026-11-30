@@ -51,7 +51,7 @@ class LandingPageTest extends TestCase
         // Linked to a published course: the level shows that course's price and leads to it.
         $course = Course::published()->where('is_free', false)->firstOrFail();
         AiLevel::where('number', 2)->update(['course_id' => $course->id]);
-        $this->get('/levels?lang=en')->assertSee(route('courses.show', $course))->assertSee(afn($course->price_afn));
+        $this->get('/levels?lang=en')->assertSee(__('app.levels.enroll_btn', ['n' => 2], 'en'))->assertSee(afn($course->price_afn));
 
         // A hidden level disappears everywhere.
         AiLevel::where('number', 5)->update(['is_active' => false]);

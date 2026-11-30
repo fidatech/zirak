@@ -50,8 +50,8 @@ class LevelPageTest extends TestCase
         $this->get('/levels/1?lang=en')->assertOk()
             ->assertSee(__('app.levels.enroll_btn', ['n' => 1], 'en'))
             ->assertSee('action="'.route('levels.join', 1).'"', false);
-        // On the list, the button goes straight to the course.
-        $this->get('/levels?lang=en')->assertSee(__('app.levels.start_level', ['n' => 1], 'en'))->assertSee('href="'.route('courses.show', $course).'"', false);
+        // On the list, the button leads to the level's page, where one press enrols.
+        $this->get('/levels?lang=en')->assertSee(__('app.levels.enroll_btn', ['n' => 1], 'en'))->assertSee('href="'.route('levels.show', 1).'"', false);
     }
 
     public function test_a_learner_enrolls_in_a_closed_level_and_is_emailed_once_when_it_opens(): void
@@ -63,7 +63,7 @@ class LevelPageTest extends TestCase
         // A visitor is sent to sign up, and comes back to this level afterwards.
         $this->post('/levels/3/enroll')->assertRedirect('/login');
         $this->get('/levels/3/join')->assertRedirect(route('register'));
-        $this->assertSame(route('levels.show', 3), session('url.intended'));
+        $this->assertSame(route('levels.join', 3), session('url.intended'));
 
         $user = User::factory()->create(['locale' => 'en']);
         $this->actingAs($user)->post('/levels/3/enroll')->assertRedirect(route('levels.show', 3));
@@ -92,13 +92,13 @@ class LevelPageTest extends TestCase
         $user = User::factory()->create(['locale' => 'en']);
 
         // Free level: one press and the course is open.
-        $this->actingAs($user)->post('/levels/1/enroll')->assertRedirect(route('courses.show', $free));
+        $this->actingAs($user)->post('/levels/1/enroll')->assertRedirect(route('courses.welcome', $free));
         $this->assertTrue($user->fresh()->isEnrolledIn($free));
 
         // A second level at the same time: joined, and the course page offers how to get it (no access yet without paying).
-        $this->post('/levels/2/enroll')->assertRedirect(route('courses.show', $paid));
+        $this->post('/levels/2/enroll')->assertRedirect(route('courses.join', $paid));
         $this->assertFalse($user->fresh()->isEnrolledIn($paid));
-        $this->assertSame(2, LevelInterest::where('user_id', $user->id)->count());
+        $this->assertSame(1, LevelInterest::where('user_id', $user->id)->count()); // not in Level 2 until they have access
 
         // Both are on the dashboard, and the first one is still there to continue.
         $this->get('/dashboard?lang=en')->assertOk()->assertSee(__('app.levels.my_levels', [], 'en'))->assertSee(__('app.levels.join_another', [], 'en'));

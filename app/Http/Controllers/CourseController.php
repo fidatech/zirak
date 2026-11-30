@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CourseStatus;
+use App\Models\AiLevel;
 use App\Models\Certificate;
 use App\Models\Coupon;
 use App\Models\Course;
 use App\Models\Question;
+use App\Services\EnrollmentService;
 use App\Services\Payments\CheckoutService;
 use App\Services\ProgressService;
 use App\Services\SubscriptionService;
@@ -47,6 +49,58 @@ class CourseController extends Controller
         ]);
     }
 
+    /** One press: free classes and Zirak Plus subscribers are enrolled and welcomed; others choose how to join. */
+    public function enroll(Request $request, Course $course, EnrollmentService $enrollments): RedirectResponse
+    {
+        abort_unless($course->status === CourseStatus::Published, 404);
+
+        return match ($enrollments->join($request->user(), $course)) {
+            'enrolled' => redirect()->route('courses.welcome', $course),
+            'already' => redirect()->route('courses.show', $course),
+            default => redirect()->route('courses.join', $course)->with('status', __('app.join.need_access')),
+        };
+    }
+
+    /** "How do you want to join?": Zirak Plus (which enrols them here once paid) or this class alone. */
+    public function join(Request $request, Course $course, SubscriptionService $plans): View|RedirectResponse
+    {
+        abort_unless($course->status === CourseStatus::Published, 404);
+        if ($request->user()->isEnrolledIn($course)) {
+            return redirect()->route('courses.show', $course);
+        }
+        if ($course->is_free || $request->user()->hasActivePlan()) {
+            return $this->enroll($request, $course, app(EnrollmentService::class));
+        }
+        seo()->title(__('app.join.gate_title', ['title' => $course->title]).sep().__('app.brand'));
+
+        return view('courses.join', [
+            'course' => $course->load('category'),
+            'level' => AiLevel::where('course_id', $course->id)->first(),
+            'planOn' => $plans->enabled(),
+            'price' => (int) config('zirak.subscription.price_afn'),
+            'days' => (int) config('zirak.subscription.days'),
+            'courseCount' => Course::published()->count(),
+        ]);
+    }
+
+    /** The first thing a new student of a class sees: a welcome, and exactly what to do next. */
+    public function welcome(Request $request, Course $course, ProgressService $progress): View|RedirectResponse
+    {
+        if (! $request->user()->isEnrolledIn($course)) {
+            return redirect()->route('courses.show', $course);
+        }
+        $course->load(['category', 'chapters.lessons', 'teacher']);
+        seo()->title(__('app.join.welcome_kicker').sep().$course->title);
+
+        return view('courses.welcome', [
+            'course' => $course,
+            'level' => AiLevel::where('course_id', $course->id)->first(),
+            'state' => $progress->courseState($request->user(), $course),
+            'lessonCount' => $course->chapters->sum(fn ($c) => $c->lessons->count()),
+            'onPlan' => $request->user()->enrollments()->where('course_id', $course->id)->value('source') === 'subscription',
+        ]);
+    }
+
     public function purchase(Request $request, Course $course, CheckoutService $checkout): RedirectResponse
     {
         abort_unless($course->status === CourseStatus::Published, 404);
@@ -60,10 +114,12 @@ class CourseController extends Controller
             }
         }
 
+        $was = $request->user()->isEnrolledIn($course);
         $url = $checkout->start($request->user(), $course, $coupon);
 
-        if ($request->user()->isEnrolledIn($course)) {
-            session()->flash('status', __('app.course.enrolled'));
+        // Free class, Zirak Plus or a 100% coupon: they are in already, so welcome them.
+        if (! $was && $request->user()->isEnrolledIn($course)) {
+            return redirect()->route('courses.welcome', $course);
         }
 
         return redirect()->away($url);

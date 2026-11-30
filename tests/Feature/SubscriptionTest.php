@@ -72,8 +72,8 @@ class SubscriptionTest extends TestCase
 
         // A subscriber starts a paid course without paying again; the full lesson opens.
         $this->assertFalse($this->user->isEnrolledIn($this->course));
-        $this->get(route('courses.show', $this->course))->assertSee(__('app.plan.start_with_plan'));
-        $this->post(route('courses.purchase', $this->course))->assertRedirect(route('courses.show', $this->course));
+        $this->get(route('courses.show', $this->course))->assertSee(__('app.join.included'))->assertSee(__('app.join.enroll'));
+        $this->post(route('courses.enroll', $this->course))->assertRedirect(route('courses.welcome', $this->course));
         $this->assertSame('subscription', Enrollment::where('user_id', $this->user->id)->value('source'));
         $this->assertSame(1, Order::count());
         $this->assertTrue($this->user->isEnrolledIn($this->course));

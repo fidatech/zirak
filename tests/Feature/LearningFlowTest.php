@@ -31,7 +31,7 @@ class LearningFlowTest extends TestCase
         $this->actingAs($this->user);
 
         // Free course: enroll.
-        $this->post(route('courses.purchase', $this->course))->assertRedirect(route('courses.show', $this->course));
+        $this->post(route('courses.purchase', $this->course))->assertRedirect(route('courses.welcome', $this->course));
         $this->assertTrue($this->user->isEnrolledIn($this->course));
         $this->get(route('courses.show', $this->course))->assertOk()->assertSee($this->course->chapters->first()->title);
 

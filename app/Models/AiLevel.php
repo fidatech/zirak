@@ -84,6 +84,16 @@ class AiLevel extends Model
         return $this->course !== null && $this->course->status === CourseStatus::Published;
     }
 
+    /** Is this person in the level? Open level: they can open its class. Closed level: they asked to be told when it opens. */
+    public function joinedBy(?User $user): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        return $this->isOpen() ? in_array($this->course_id, $user->openCourseIds(), true) : in_array($this->id, $user->levelIds(), true);
+    }
+
     /** The level's own page: what it covers, and how to start or wait for it. */
     public function url(): string
     {

@@ -22,7 +22,7 @@ class SubscriptionService
     }
 
     /** Create a pending plan order and return the payment page URL. */
-    public function start(User $user): string
+    public function start(User $user, ?Course $then = null): string
     {
         abort_unless($this->enabled(), 404);
         $gateway = $this->checkout->gateway();
@@ -32,6 +32,7 @@ class SubscriptionService
             'kind' => 'subscription',
             'user_id' => $user->id,
             'course_id' => null,
+            'join_course_id' => $then?->id, // the class they were joining: paying enrols them in it
             'status' => OrderStatus::Pending,
             'gateway' => $gateway->key(),
             'currency' => $gateway->currency(),
@@ -56,12 +57,20 @@ class SubscriptionService
         $start = $order->user->subscriptions()->where('ends_at', '>', now())->max('ends_at');
         $start = $start ? now()->parse($start)->max(now()) : now();
 
-        return Subscription::create([
+        $subscription = Subscription::create([
             'user_id' => $order->user_id,
             'order_id' => $order->id,
             'starts_at' => $start,
             'ends_at' => $start->copy()->addDays((int) config('zirak.subscription.days')),
         ]);
+
+        // They subscribed in order to join one class: enrol them in it now, on the server, whatever the browser does next.
+        $course = $order->join_course_id ? Course::find($order->join_course_id) : null;
+        if ($course && $course->status === CourseStatus::Published) {
+            $this->enrollments->enroll($order->user, $course, 'subscription');
+        }
+
+        return $subscription;
     }
 
     /** A subscriber opens a course with their plan (no payment). */

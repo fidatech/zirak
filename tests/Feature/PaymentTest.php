@@ -42,7 +42,8 @@ class PaymentTest extends TestCase
         $this->post(route('payments.fake.pay', $order->number))->assertRedirect();
         $this->assertTrue($order->fresh()->isPaid());
         $this->assertTrue($this->user->isEnrolledIn($this->course));
-        $this->get(route('payments.return', ['order' => $order->number, 'result' => 'success']))->assertOk()->assertSee(__('app.pay.success_title'));
+        $this->get(route('payments.return', ['order' => $order->number, 'result' => 'success']))->assertRedirect(route('courses.welcome', $this->course));
+        $this->get(route('courses.welcome', $this->course))->assertOk()->assertSee(__('app.join.welcome_kicker'));
     }
 
     public function test_coupon_discounts_and_full_scholarship_skips_gateway(): void
@@ -55,7 +56,7 @@ class PaymentTest extends TestCase
         $this->assertSame(210, $order->discount);
         $this->assertSame(489, $order->total); // 699 - 30% (rounded)
 
-        $this->post(route('courses.purchase', $this->course), ['coupon' => 'SCHOLARSHIP'])->assertRedirect(route('courses.show', $this->course));
+        $this->post(route('courses.purchase', $this->course), ['coupon' => 'SCHOLARSHIP'])->assertRedirect(route('courses.welcome', $this->course));
         $this->assertTrue($this->user->isEnrolledIn($this->course));
         $this->assertSame(1, Coupon::where('code', 'SCHOLARSHIP')->value('used_count'));
     }

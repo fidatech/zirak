@@ -7,6 +7,9 @@
         @if ($course->is_featured)
             <span class="absolute start-3 top-3 rounded-md bg-accent-400 px-2 py-0.5 text-[11px] font-extrabold text-accent-900">★ {{ __('app.courseui.pick') }}</span>
         @endif
+        @if (in_array($course->id, auth()->user()?->openCourseIds() ?? [], true))
+            <span class="absolute end-3 top-3 flex items-center gap-1 rounded-md bg-brand-600 px-2 py-0.5 text-[11px] font-extrabold text-white"><x-svg-icon name="check" :size="12" />{{ __('app.join.enrolled_tag') }}</span>
+        @endif
         <span class="absolute bottom-3 end-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">{{ $course->languageLabel() }}</span>
     </div>
     <div class="flex flex-1 flex-col gap-1.5 p-4">

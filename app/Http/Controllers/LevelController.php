@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\AiLevel;
 use App\Models\LevelInterest;
-use App\Services\Payments\CheckoutService;
+use App\Models\User;
+use App\Services\EnrollmentService;
 use App\Services\SubscriptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,43 +56,50 @@ class LevelController extends Controller
             'levels' => $levels,
             'previous' => $levels->where('number', '<', $level->number)->last(),
             'next' => $levels->where('number', '>', $level->number)->first(),
-            'enrolled' => $request->user() ? $level->interests()->where('user_id', $request->user()->id)->exists() : false,
+            'enrolled' => $level->joinedBy($request->user()),
+            'onPlan' => (bool) $request->user()?->hasActivePlan(),
+            'planOn' => app(SubscriptionService::class)->enabled(),
             'lessons' => $level->isOpen() ? $level->course->chapters->flatMap->lessons->take(8) : collect(),
         ]);
     }
 
     /**
-     * Join a level with one press. A learner can be in several levels at once and move between them freely.
-     * Open level: a free course (or an active Zirak Plus plan) starts straight away; otherwise the course page shows how to get it.
-     * Closed level: they are enrolled now and told by email the day its classes open.
+     * Enrol in a level with one press. A learner can be in several levels at once and move between them freely.
+     * Open level: a free class, or an active Zirak Plus plan, enrols them and shows the welcome page;
+     * otherwise they are NOT enrolled and are shown how to get access. Closed level: they are told the day it opens.
      */
-    public function enroll(Request $request, int $number, CheckoutService $checkout, SubscriptionService $plans): RedirectResponse
+    public function enroll(Request $request, int $number, EnrollmentService $enrollments): RedirectResponse
     {
-        $user = $request->user();
-        $level = AiLevel::active()->with('course')->where('number', $number)->firstOrFail();
-        LevelInterest::firstOrCreate(['ai_level_id' => $level->id, 'user_id' => $user->id]);
-        $done = __('app.levels.enrolled_done', ['n' => n($level->number)]);
-
-        if (! $level->isOpen()) {
-            return redirect($level->url())->with('status', $done);
-        }
-        if (! $user->isEnrolledIn($level->course)) {
-            $level->course->is_free ? $checkout->start($user, $level->course, null) : $plans->useFor($user, $level->course);
-        }
-
-        return redirect()->route('courses.show', $level->course)->with('status', $done);
+        return $this->enrolIn($request->user(), AiLevel::active()->with('course')->where('number', $number)->firstOrFail(), $enrollments);
     }
 
-    /** For visitors: sign up first, then come back to this level. */
-    public function join(Request $request, int $number): RedirectResponse
+    /** Visitors sign up first; when they come back (now logged in) the enrolment they asked for goes ahead. */
+    public function join(Request $request, int $number, EnrollmentService $enrollments): RedirectResponse
     {
-        $level = AiLevel::active()->where('number', $number)->firstOrFail();
+        $level = AiLevel::active()->with('course')->where('number', $number)->firstOrFail();
         if (! $request->user()) {
-            redirect()->setIntendedUrl($level->url());
+            redirect()->setIntendedUrl(route('levels.join', $level->number));
 
             return redirect()->route('register');
         }
 
-        return redirect($level->url());
+        return $this->enrolIn($request->user(), $level, $enrollments);
+    }
+
+    private function enrolIn(User $user, AiLevel $level, EnrollmentService $enrollments): RedirectResponse
+    {
+        if (! $level->isOpen()) {
+            LevelInterest::firstOrCreate(['ai_level_id' => $level->id, 'user_id' => $user->id]);
+
+            return redirect($level->url())->with('status', __('app.levels.enrolled_done', ['n' => n($level->number)]));
+        }
+
+        $result = $enrollments->join($user, $level->course);
+        if ($result === 'needs_access') {
+            return redirect()->route('courses.join', $level->course)->with('status', __('app.join.level_needs', ['n' => n($level->number)]));
+        }
+        LevelInterest::firstOrCreate(['ai_level_id' => $level->id, 'user_id' => $user->id]);
+
+        return $result === 'enrolled' ? redirect()->route('courses.welcome', $level->course) : redirect()->route('courses.show', $level->course);
     }
 }

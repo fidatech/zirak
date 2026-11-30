@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Course;
+use App\Services\EnrollmentService;
 use App\Services\SubscriptionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,6 +47,14 @@ class PlanController extends Controller
 
     public function subscribe(Request $request, SubscriptionService $plans): RedirectResponse
     {
-        return redirect()->away($plans->start($request->user()));
+        // Coming from a class or level: remember it, so paying enrols them there.
+        $course = $request->filled('course') ? Course::published()->where('slug', $request->input('course'))->first() : null;
+        if ($course && $request->user()->hasActivePlan()) {
+            app(EnrollmentService::class)->join($request->user(), $course);
+
+            return redirect()->route('courses.welcome', $course);
+        }
+
+        return redirect()->away($plans->start($request->user(), $course));
     }
 }

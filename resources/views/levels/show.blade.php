@@ -36,6 +36,7 @@
                     @if ($open)
                         <p class="mt-2 leading-7 text-muted"><bdi>{{ $level->course->title }}</bdi></p>
                         <a href="{{ $level->startUrl() }}" class="btn-primary mt-5 flex items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold">{{ __('app.levels.continue') }}<x-svg-icon name="forward" :size="18" /></a>
+                        <a href="{{ route('community.show', $level->course) }}" class="btn-outline mt-3 flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-extrabold"><x-svg-icon name="chat" :size="17" />{{ __('app.learn.community_open') }}</a>
                     @else
                         <p class="mt-2 leading-7 text-muted">{{ __('app.levels.enrolled_soon') }}</p>
                         <a href="{{ route('dashboard') }}" class="btn-outline mt-5 flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-extrabold">{{ __('app.levels.go_dashboard') }}</a>
@@ -53,7 +54,15 @@
                             <button class="btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-6 py-4 text-lg font-extrabold">{{ __('app.levels.enroll_btn', ['n' => n($level->number)]) }}<x-svg-icon name="forward" :size="18" /></button>
                         </form>
                     @endauth
-                    <p class="mt-3 text-sm leading-6 text-muted">{{ __('app.levels.enroll_note') }}</p>
+                    @if ($open && $level->course->is_free)
+                        <p class="mt-3 text-sm leading-6 text-muted">{{ __('app.join.free_note') }}</p>
+                    @elseif ($open && $onPlan)
+                        <p class="mt-3 flex items-center gap-2 text-sm font-bold text-green-800"><x-svg-icon name="check" :size="16" />{{ __('app.join.included') }}</p>
+                    @elseif ($open && $planOn)
+                        <p class="mt-3 rounded-xl bg-accent-100 px-3.5 py-3 text-sm font-semibold leading-6 text-ink">{{ __('app.join.paid_note', ['price' => afn(config('zirak.subscription.price_afn')), 'days' => n(config('zirak.subscription.days'))]) }}</p>
+                    @else
+                        <p class="mt-3 text-sm leading-6 text-muted">{{ __('app.levels.enroll_note') }}</p>
+                    @endif
                 @endif
                 @unless ($open)
                     <div class="mt-5 border-t border-line pt-4">

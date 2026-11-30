@@ -32,6 +32,11 @@ class Order extends Model
         return $this->belongsTo(Course::class);
     }
 
+    public function joinCourse(): BelongsTo
+    {
+        return $this->belongsTo(Course::class, 'join_course_id');
+    }
+
     public function coupon(): BelongsTo
     {
         return $this->belongsTo(Coupon::class);
