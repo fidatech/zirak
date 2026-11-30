@@ -76,6 +76,7 @@
             @auth
                 @php($me = auth()->user())
                 {{-- Logged in: the website stays the website; the account menu leads to each person's own area. --}}
+                <a href="{{ $me->homeUrl() }}" class="btn-primary hidden items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold sm:flex"><x-svg-icon name="home" :size="17" />{{ __('app.nav.dashboard_short') }}</a>
                 <div class="relative hidden sm:block" x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false">
                     <button type="button" @click="open = ! open" :aria-expanded="open.toString()" aria-haspopup="true" class="flex items-center gap-2 rounded-xl border border-line bg-white py-1.5 ps-1.5 pe-3 text-sm font-bold text-ink hover:border-brand-600">
                         <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 font-black text-white">{{ mb_substr($me->displayName(), 0, 1) }}</span>
@@ -83,7 +84,7 @@
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-slate-500" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                     </button>
                     <div x-show="open" x-cloak role="menu" class="absolute end-0 top-full z-50 mt-2 w-60 rounded-2xl border border-line bg-white p-2 shadow-xl shadow-slate-900/10">
-                        <a href="{{ route('dashboard') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-bold text-ink hover:bg-brand-50"><x-svg-icon name="home" :size="18" class="text-brand-600" />{{ __('app.nav.dashboard') }}</a>
+                        <a href="{{ route('community') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-ink hover:bg-brand-50"><x-svg-icon name="chat" :size="18" class="text-brand-600" />{{ __('app.community.nav') }}</a>
                         @if ($me->isTeacher())<a href="/teach" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-ink hover:bg-brand-50"><x-svg-icon name="pencil" :size="18" class="text-brand-600" />{{ __('app.teach.open_area') }}</a>@endif
                         @if ($me->isAdmin())<a href="/admin" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-ink hover:bg-brand-50"><x-svg-icon name="shield" :size="18" class="text-brand-600" />{{ __('app.nav.admin') }}</a>@endif
                         <a href="{{ route('profile') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-ink hover:bg-brand-50"><x-svg-icon name="user" :size="18" class="text-brand-600" />{{ __('app.nav.profile') }}</a>

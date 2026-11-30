@@ -50,7 +50,7 @@
     $isActive = fn (string $route) => request()->routeIs($route) || ($route === 'catalog' && request()->routeIs('catalog.*', 'courses.*', 'chapters.*'));
     $groups = $user
         ? [
-            'app.nav.group_learn' => [['dashboard', 'home', 'nav.dashboard'], ['levels', 'book', 'levels.nav'], ['catalog', 'grid', 'nav.courses'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates']],
+            'app.nav.group_learn' => [['dashboard', 'home', 'nav.dashboard'], ['levels', 'book', 'levels.nav'], ['catalog', 'grid', 'nav.courses'], ['community', 'chat', 'community.nav'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates'], ['stories.create', 'sparkle', 'stories.share_btn']],
             'app.nav.group_account' => array_values(array_filter([['profile', 'user', 'nav.profile'], config('zirak.subscription.enabled') ? ['plans', 'sparkle', 'plan.nav'] : null])),
         ]
         : ['app.nav.group_learn' => array_values(array_filter([['home', 'home', 'nav.home'], ['catalog', 'grid', 'nav.courses'], config('zirak.subscription.enabled') ? ['plans', 'sparkle', 'plan.nav'] : null, ['levels', 'chart', 'levels.nav'], ['login', 'user', 'nav.login']]))];

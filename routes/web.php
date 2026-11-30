@@ -6,6 +6,7 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\ChapterController;
 use App\Http\Controllers\CohortController;
+use App\Http\Controllers\CommunityController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImpactController;
@@ -19,6 +20,7 @@ use App\Http\Controllers\SeoController;
 use App\Http\Controllers\TeachController;
 use App\Http\Controllers\TelegramAuthController;
 use App\Http\Controllers\TelegramWebhookController;
+use App\Http\Controllers\TestimonialController;
 use App\Http\Controllers\TutorController;
 use App\Http\Controllers\VideoUploadController;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +35,7 @@ Route::get('/subjects/{category}', [CatalogController::class, 'index'])->name('c
 Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
 Route::get('/verify/{code?}', [CertificateController::class, 'verify'])->name('certificates.verify');
 Route::get('/impact', ImpactController::class)->name('impact');
+Route::get('/stories', [TestimonialController::class, 'index'])->name('stories');
 Route::get('/partners', [PartnerController::class, 'show'])->name('partners');
 Route::post('/partners', [PartnerController::class, 'store'])->middleware('throttle:5,10')->name('partners.send');
 Route::get('/partners/report/{token}', [PartnerController::class, 'report'])->name('partners.report');
@@ -68,6 +71,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/become-a-teacher', [TeachController::class, 'apply'])->name('teach.apply');
     Route::post('/become-a-teacher', [TeachController::class, 'submit'])->middleware('throttle:5,60')->name('teach.submit');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    // Class communities
+    Route::get('/community', [CommunityController::class, 'index'])->name('community');
+    Route::get('/community/{course}', [CommunityController::class, 'show'])->name('community.show');
+    Route::get('/community/{course}/feed', [CommunityController::class, 'feed'])->name('community.feed');
+    Route::post('/community/{course}', [CommunityController::class, 'store'])->name('community.store');
+    Route::get('/community/file/{message}', [CommunityController::class, 'file'])->name('community.file');
+    Route::post('/community/message/{message}/report', [CommunityController::class, 'report'])->middleware('throttle:20,10')->name('community.report');
+    Route::delete('/community/message/{message}', [CommunityController::class, 'destroy'])->name('community.destroy');
+    // Student stories
+    Route::get('/stories/new', [TestimonialController::class, 'create'])->name('stories.create');
+    Route::post('/stories', [TestimonialController::class, 'store'])->middleware('throttle:6,60')->name('stories.store');
+    Route::post('/stories/video', [TestimonialController::class, 'video'])->middleware('throttle:4,60')->name('stories.video');
     Route::get('/join', [CohortController::class, 'show'])->name('cohort.join');
     Route::post('/join', [CohortController::class, 'join'])->middleware('throttle:10,10')->name('cohort.join.send');
     Route::post('/outcome', [CohortController::class, 'outcome'])->name('outcome.store');

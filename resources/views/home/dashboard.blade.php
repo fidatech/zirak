@@ -44,6 +44,22 @@
                     </div>
                 </section>
 
+                {{-- Badges earned so far --}}
+                @if (! empty($badges))
+                    <section class="rounded-2xl border border-line bg-white p-5">
+                        <div class="mb-3 flex items-center justify-between gap-3">
+                            <h2 class="text-lg font-black">{{ __('app.badges.title') }}</h2>
+                            @if (! empty($newBadges))<span class="rounded-full bg-accent-400 px-3 py-1 text-xs font-extrabold text-accent-900">{{ __('app.badges.new') }}</span>@endif
+                        </div>
+                        <ul class="flex flex-wrap gap-2">
+                            @foreach ($badges as $badge)
+                                @php([$icon, $tone] = \App\Support\Badges::ALL[$badge] ?? ['award', 'bg-accent-400 text-accent-900'])
+                                <li class="flex items-center gap-2 rounded-full py-1.5 ps-1.5 pe-3.5 text-sm font-bold {{ $tone }}" @if (! str_starts_with($badge, 'month:')) title="{{ __('app.badges.'.$badge.'_how') }}" @endif><span class="flex h-7 w-7 items-center justify-center rounded-full bg-white/70"><x-svg-icon :name="$icon" :size="15" /></span>{{ \App\Support\Badges::name($badge) }}</li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
                 {{-- Levels the learner joined: move between them at any time --}}
                 @if (($myLevels ?? collect())->isNotEmpty())
                     <section class="rounded-2xl border border-line bg-white p-5">
