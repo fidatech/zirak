@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AiLevel;
 use App\Models\CommunityMessage;
 use App\Models\CommunityReport;
 use App\Models\Course;
@@ -10,6 +11,7 @@ use App\Services\CommunityAssistant;
 use App\Services\Moderation;
 use App\Support\Badges;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -36,22 +38,30 @@ class CommunityController extends Controller
     }
 
     /** The learner's rooms: one for each class they are in. */
+    /** Every class community is listed; a learner can enter only the ones of classes they are enrolled in. */
     public function index(Request $request): View
     {
         $user = $request->user();
-        $courses = $user->courses()->with('category')->get()
-            ->merge($user->isTeacher() ? Course::where('teacher_id', $user->id)->with('category')->get() : [])
+        $courses = Course::published()->with('category')->withCount('enrollments')->orderByDesc('is_featured')->orderBy('id')->get()
+            ->merge($user->isTeacher() ? Course::where('teacher_id', $user->id)->with('category')->withCount('enrollments')->get() : [])
             ->unique('id')->values();
-        $last = CommunityMessage::whereIn('course_id', $courses->pluck('id'))->whereNull('hidden_at')
+        $levels = AiLevel::active()->whereIn('course_id', $courses->pluck('id'))->get()->keyBy('course_id');
+        [$mine, $others] = $courses->partition(fn (Course $c) => $this->member($user, $c));
+        // Activity is shown only for communities the person is in.
+        $last = CommunityMessage::whereIn('course_id', $mine->pluck('id'))->whereNull('hidden_at')
             ->selectRaw('course_id, COUNT(*) as total, MAX(created_at) as latest')->groupBy('course_id')->get()->keyBy('course_id');
+        $byLevel = fn (Course $c) => $levels->get($c->id)?->number ?? 99;
 
-        return view('community.index', ['courses' => $courses, 'last' => $last]);
+        return view('community.index', ['mine' => $mine->sortBy($byLevel)->values(), 'others' => $others->sortBy($byLevel)->values(), 'levels' => $levels, 'last' => $last]);
     }
 
-    public function show(Request $request, Course $course): View
+    public function show(Request $request, Course $course): View|RedirectResponse
     {
         $user = $request->user();
-        abort_unless($this->member($user, $course), 403);
+        if (! $this->member($user, $course)) {
+            // Not in this class: say so and show how to enrol, instead of a bare "forbidden" page.
+            return redirect()->route('community')->with('status', __('app.community.locked_hint'));
+        }
 
         $messages = CommunityMessage::where('course_id', $course->id)->whereNull('hidden_at')->with('user')->latest('id')->take(60)->get()->reverse()->values();
 

@@ -52,7 +52,7 @@
         ? [
             'app.nav.group_learn' => [['dashboard', 'home', 'nav.dashboard'], ['classes', 'book', 'nav.classes'], ['community', 'chat', 'community.nav'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates']],
             'app.nav.group_explore' => [['levels', 'chart', 'levels.nav'], ['catalog', 'grid', 'nav.courses'], ['stories.create', 'sparkle', 'stories.share_btn']],
-            'app.nav.group_account' => [['subscription', 'shield', 'nav.subscription'], ['profile', 'user', 'nav.profile']],
+            'app.nav.group_account' => [['subscription', 'shield', 'nav.subscription']],
         ]
         : ['app.nav.group_learn' => array_values(array_filter([['home', 'home', 'nav.home'], ['catalog', 'grid', 'nav.courses'], config('zirak.subscription.enabled') ? ['plans', 'sparkle', 'plan.nav'] : null, ['levels', 'chart', 'levels.nav'], ['login', 'user', 'nav.login']]))];
 @endphp
@@ -76,17 +76,15 @@
                 @endforeach
             </div>
         @endforeach
-        @if ($user)
+        {{-- Teachers and admins get a way into their own areas; students see nothing extra here. --}}
+        @if ($user && ($user->isTeacher() || $user->isAdmin()))
             <div class="flex flex-col gap-1">
                 <div class="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-slate-500">{{ __('app.nav.group_more') }}</div>
-                <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-slate-600 hover:bg-white/70"><x-svg-icon name="globe" :size="20" />{{ __('app.nav.website') }}</a>
                 @if ($user->isTeacher())
-                    <a href="/teach" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-slate-600 hover:bg-white/70"><x-svg-icon name="pencil" :size="20" />{{ __('app.teach.open_area') }}</a>
-                @else
-                    <a href="{{ route('teach.apply') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-slate-600 hover:bg-white/70"><x-svg-icon name="pencil" :size="20" />{{ __('app.teach.cta') }}</a>
+                    <a href="/teach" class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-slate-700 hover:bg-white/70"><x-svg-icon name="pencil" :size="20" />{{ __('app.teach.open_area') }}</a>
                 @endif
                 @if ($user->isAdmin())
-                    <a href="/admin" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-slate-600 hover:bg-white/70"><x-svg-icon name="shield" :size="20" />{{ __('app.nav.admin') }}</a>
+                    <a href="/admin" class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] text-slate-700 hover:bg-white/70"><x-svg-icon name="shield" :size="20" />{{ __('app.nav.admin') }}</a>
                 @endif
             </div>
         @endif
@@ -108,6 +106,7 @@
             <x-search-box :value="request('q')" :placeholder="__('app.catalog.search')" class="bg-ground" />
         </form>
         <div class="ms-auto flex items-center gap-2">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:border-brand-600 hover:text-brand-700"><x-svg-icon name="globe" :size="16" />{{ __('app.nav.website') }}</a>
             <span class="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 xl:flex"><x-svg-icon name="calendar" :size="16" />{{ n(now()->translatedFormat('j F Y')) }}</span>
             @auth
                 <a href="{{ route('report') }}" class="flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-orange-500" title="{{ __('app.dash.streak') }}"><x-svg-icon name="flame" :size="16" />{{ n(app(\App\Services\ProgressService::class)->streak($user)) }}</a>
@@ -128,6 +127,7 @@
         <span class="text-xl font-black">{{ __('app.brand') }}</span>
     </a>
     <div class="ms-auto flex items-center gap-2">
+        @auth<a href="{{ route('home') }}" class="flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 px-2.5 text-sm font-bold text-slate-700" aria-label="{{ __('app.nav.website') }}"><x-svg-icon name="globe" :size="16" /><span class="hidden min-[400px]:inline">{{ __('app.nav.website') }}</span></a>@endauth
         @auth<a href="{{ route('report') }}" class="flex items-center gap-1 rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm font-bold text-orange-500"><x-svg-icon name="flame" :size="16" />{{ n(app(\App\Services\ProgressService::class)->streak($user)) }}</a>@endauth
         <x-lang-switch compact />
     </div>
