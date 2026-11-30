@@ -98,7 +98,7 @@
                     <div class="font-bold">{{ __('app.plan.profile_title') }}</div>
                     <div class="text-sm text-slate-600">{{ $planEnds ? __('app.plan.active_until', ['date' => n($planEnds->translatedFormat('j F Y'))]) : __('app.plan.profile_none') }}</div>
                 </div>
-                <a href="{{ route('plans') }}" class="rounded-xl bg-brand-50 px-4 py-2 text-sm font-bold text-brand-700">{{ $planEnds ? __('app.plan.extend', ['days' => n(config('zirak.subscription.days'))]) : __('app.plan.see_plan') }}</a>
+                <a href="{{ route('subscription') }}" class="rounded-xl bg-brand-50 px-4 py-2 text-sm font-bold text-brand-700">{{ $planEnds ? __('app.plan.extend', ['days' => n(config('zirak.subscription.days'))]) : __('app.plan.see_plan') }}</a>
             </div>
         @endif
         <a href="{{ route('certificates.index') }}" class="rounded-2xl border border-slate-200 bg-white p-4 font-bold">{{ __('app.cert.mine') }}</a>

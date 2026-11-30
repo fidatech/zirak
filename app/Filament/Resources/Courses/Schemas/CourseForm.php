@@ -10,6 +10,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\MarkdownEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -36,6 +37,7 @@ class CourseForm
                 TextInput::make('subtitle')->label(__('teach.course.subtitle'))->maxLength(500)->columnSpanFull(),
                 TagsInput::make('outcomes')->label(__('teach.course.outcomes'))->placeholder(__('teach.course.outcomes_hint'))->columnSpanFull(),
                 MarkdownEditor::make('description')->label(__('teach.course.description'))->columnSpanFull(),
+                Textarea::make('welcome_note')->label(__('teach.course.welcome_note'))->helperText(__('teach.course.welcome_note_help'))->rows(4)->maxLength(1200)->columnSpanFull(),
             ]),
             Section::make(__('teach.course.section_price'))->columns(3)->schema([
                 Toggle::make('is_free')->label(__('teach.course.is_free'))->live(),

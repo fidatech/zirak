@@ -6,12 +6,16 @@ use App\Enums\CourseStatus;
 use App\Models\AiLevel;
 use App\Models\Category;
 use App\Models\Certificate;
+use App\Models\CommunityMessage;
 use App\Models\Course;
 use App\Models\Lesson;
+use App\Models\LessonCompletion;
 use App\Models\LevelInterest;
 use App\Models\Outcome;
+use App\Models\PracticeAnswer;
 use App\Models\Testimonial;
 use App\Services\ProgressService;
+use App\Services\SubscriptionService;
 use App\Support\Badges;
 use App\Support\Faq;
 use App\Support\Seo;
@@ -81,7 +85,22 @@ class HomeController extends Controller
         $askOutcome = ! Outcome::where('user_id', $user->id)->exists()
             && Certificate::where('user_id', $user->id)->where('issued_at', '<=', now()->subDays(config('zirak.outcome_after_days')))->exists();
 
+        // Today's three small steps: a lesson, some practice, a word in the class community.
+        $today = now()->startOfDay();
+        $step = $next['state']['next'] ?? null;
+        $todo = [
+            ['lesson', LessonCompletion::where('user_id', $user->id)->where('completed_at', '>=', $today)->exists(),
+                $step ? route('chapters.show', [$step['course'], $step['chapter'], 'learn']) : route('levels')],
+            ['practice', PracticeAnswer::where('user_id', $user->id)->where('updated_at', '>=', $today)->exists(),
+                $step ? route('chapters.show', [$step['course'], $step['chapter'], 'practice']) : route('levels')],
+            ['community', CommunityMessage::where('user_id', $user->id)->where('created_at', '>=', $today)->exists(),
+                $next ? route('community.show', $next['course']) : route('community')],
+        ];
+
         return view('home.dashboard', [
+            'todo' => $todo,
+            'planEndsAt' => $user->planEndsAt(),
+            'planEnabled' => app(SubscriptionService::class)->enabled(),
             'askOutcome' => $askOutcome,
             'newBadges' => Badges::sync($user),
             'badges' => Badges::keys($user),

@@ -22,6 +22,9 @@ return [
         'blocked_words' => '',
     ],
 
+    // What a student of the month receives: any of plus, certificate, page, email (Admin → Settings → Monthly awards).
+    'awards' => ['options' => env('ZIRAK_AWARDS', 'page,email')],
+
     // Days after a certificate before the learner is asked about work and income.
     'outcome_after_days' => (int) env('ZIRAK_OUTCOME_AFTER_DAYS', 30),
 

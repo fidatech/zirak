@@ -51,7 +51,7 @@ class Order extends Model
     /** Where to send the student after paying. */
     public function itemUrl(): string
     {
-        return $this->isSubscription() || ! $this->course ? route('plans') : route('courses.show', $this->course);
+        return $this->isSubscription() || ! $this->course ? route('subscription') : route('courses.show', $this->course);
     }
 
     public function isPaid(): bool

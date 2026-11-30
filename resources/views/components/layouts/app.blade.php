@@ -41,17 +41,18 @@
 @php
     $user = auth()->user();
     $items = $user
-        ? [['dashboard', 'home', 'nav.dashboard'], ['catalog', 'grid', 'nav.courses'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates'], ['profile', 'user', 'nav.profile']]
+        ? [['dashboard', 'home', 'nav.home'], ['classes', 'book', 'nav.classes'], ['community', 'chat', 'community.nav'], ['certificates.index', 'award', 'nav.certificates'], ['profile', 'user', 'nav.profile']]
         : [['home', 'home', 'nav.home'], ['catalog', 'grid', 'nav.courses'], ['levels', 'chart', 'levels.nav'], ['login', 'user', 'nav.login']];
 @endphp
 
 @unless ($bare || $landing)
 @php
-    $isActive = fn (string $route) => request()->routeIs($route) || ($route === 'catalog' && request()->routeIs('catalog.*', 'courses.*', 'chapters.*'));
+    $isActive = fn (string $route) => request()->routeIs($route) || ($route === 'catalog' && request()->routeIs('catalog.*')) || ($route === 'classes' && request()->routeIs('courses.*', 'chapters.*')) || ($route === 'community' && request()->routeIs('community.*')) || ($route === 'certificates.index' && request()->routeIs('certificates.*'));
     $groups = $user
         ? [
-            'app.nav.group_learn' => [['dashboard', 'home', 'nav.dashboard'], ['levels', 'book', 'levels.nav'], ['catalog', 'grid', 'nav.courses'], ['community', 'chat', 'community.nav'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates'], ['stories.create', 'sparkle', 'stories.share_btn']],
-            'app.nav.group_account' => array_values(array_filter([['profile', 'user', 'nav.profile'], config('zirak.subscription.enabled') ? ['plans', 'sparkle', 'plan.nav'] : null])),
+            'app.nav.group_learn' => [['dashboard', 'home', 'nav.dashboard'], ['classes', 'book', 'nav.classes'], ['community', 'chat', 'community.nav'], ['report', 'chart', 'nav.report'], ['certificates.index', 'award', 'nav.certificates']],
+            'app.nav.group_explore' => [['levels', 'chart', 'levels.nav'], ['catalog', 'grid', 'nav.courses'], ['stories.create', 'sparkle', 'stories.share_btn']],
+            'app.nav.group_account' => [['subscription', 'shield', 'nav.subscription'], ['profile', 'user', 'nav.profile']],
         ]
         : ['app.nav.group_learn' => array_values(array_filter([['home', 'home', 'nav.home'], ['catalog', 'grid', 'nav.courses'], config('zirak.subscription.enabled') ? ['plans', 'sparkle', 'plan.nav'] : null, ['levels', 'chart', 'levels.nav'], ['login', 'user', 'nav.login']]))];
 @endphp
@@ -148,7 +149,7 @@
 @unless ($bare)
 <nav aria-label="{{ __('app.nav.menu') }}" class="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" style="grid-template-columns: repeat({{ count($items) }}, minmax(0, 1fr))">
     @foreach ($items as [$route, $icon, $label])
-        @php($active = request()->routeIs($route) || ($route === 'catalog' && request()->routeIs('catalog.*', 'courses.*', 'chapters.*')))
+        @php($active = request()->routeIs($route) || ($route === 'catalog' && request()->routeIs('catalog.*', 'courses.*')) || ($route === 'classes' && $user && request()->routeIs('chapters.*')) || ($route === 'community' && request()->routeIs('community.*')))
         <a href="{{ route($route) }}" @if ($active) aria-current="page" @endif @class(['flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 text-xs', 'font-bold text-brand-700' => $active, 'font-medium text-slate-600' => ! $active])>
             <span @class(['flex h-8 w-12 items-center justify-center rounded-full', 'bg-brand-100' => $active])><x-svg-icon :name="$icon" :size="22" /></span>{{ __('app.'.$label) }}
         </a>
