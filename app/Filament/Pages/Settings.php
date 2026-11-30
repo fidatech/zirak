@@ -9,6 +9,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -63,6 +64,7 @@ class Settings extends Page
             'plan_teacher_share' => $s->get('plan_teacher_share'),
             'teacher_share' => $s->get('teacher_share'),
             'default_locale' => $s->get('default_locale'),
+            'community_blocked_words' => $s->get('community_blocked_words'),
             'mail_mailer' => $s->get('mail_mailer'),
             'mail_from_address' => $s->get('mail_from_address'),
             'mail_from_name' => $s->get('mail_from_name'),
@@ -110,6 +112,12 @@ class Settings extends Page
                     TextInput::make('plan_price_afn')->label('Price per period (AFN)')->numeric()->integer()->minValue(10)->maxValue(1_000_000)->required()->suffix('AFN'),
                     TextInput::make('plan_teacher_share')->label('Teachers\' share of plan money (%)')->numeric()->integer()->minValue(0)->maxValue(100)->required()->suffix('%')
                         ->helperText('Split each month between teachers by lessons that subscribers completed in their courses.'),
+                ]),
+            Section::make('Community')
+                ->description('Each class has a community. Messages with blocked words, phone numbers, emails or link spam are refused and the writer is warned; three warnings mute them for a day.')
+                ->schema([
+                    Textarea::make('community_blocked_words')->label('Extra blocked words')->rows(4)
+                        ->helperText('One word or phrase per line, in any language. These are added to the built-in list.'),
                 ]),
             Section::make('Language')
                 ->description('The language a new visitor sees first. Anyone can switch language from the menu, and their choice is remembered.')

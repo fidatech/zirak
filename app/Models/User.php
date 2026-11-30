@@ -31,6 +31,8 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             'email_verified_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'last_active_at' => 'datetime',
+            'banned_at' => 'datetime',
+            'muted_until' => 'datetime',
             'password' => 'hashed',
             'is_private' => 'boolean',
             'data_saver' => 'boolean',
@@ -63,6 +65,17 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
             'teach' => $this->isTeacher(),
             default => $this->role === UserRole::Admin,
         };
+    }
+
+    public function isBanned(): bool
+    {
+        return $this->banned_at !== null;
+    }
+
+    /** Muted: can read the communities but not write, until the time passes. */
+    public function isMuted(): bool
+    {
+        return $this->muted_until !== null && $this->muted_until->isFuture();
     }
 
     /** Where this person lands after logging in: their own working area. */

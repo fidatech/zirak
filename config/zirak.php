@@ -16,6 +16,12 @@ return [
     // Teacher's share of each sale, in percent (can be changed per course in admin).
     'teacher_share' => (int) env('ZIRAK_TEACHER_SHARE', 55),
 
+    // Class communities. Extra blocked words (one per line) are added in Admin → Settings → Community.
+    'community' => [
+        'enabled' => (bool) env('ZIRAK_COMMUNITY', true),
+        'blocked_words' => '',
+    ],
+
     // Days after a certificate before the learner is asked about work and income.
     'outcome_after_days' => (int) env('ZIRAK_OUTCOME_AFTER_DAYS', 30),
 

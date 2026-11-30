@@ -10,7 +10,9 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\LevelInterest;
 use App\Models\Outcome;
+use App\Models\Testimonial;
 use App\Services\ProgressService;
+use App\Support\Badges;
 use App\Support\Faq;
 use App\Support\Seo;
 use Illuminate\Http\Request;
@@ -55,7 +57,9 @@ class HomeController extends Controller
             ]);
         }
 
-        return view('home.guest', compact('categories', 'featured', 'stats', 'levels', 'first', 'firstCourse', 'firstLessons', 'previewIds'));
+        $stories = Testimonial::approved()->with(['user', 'course'])->latest('reviewed_at')->take(3)->get();
+
+        return view('home.guest', compact('categories', 'featured', 'stats', 'levels', 'first', 'firstCourse', 'firstLessons', 'previewIds', 'stories'));
 
     }
 
@@ -79,6 +83,8 @@ class HomeController extends Controller
 
         return view('home.dashboard', [
             'askOutcome' => $askOutcome,
+            'newBadges' => Badges::sync($user),
+            'badges' => Badges::keys($user),
             // Levels the learner joined: several can be open at once, and they move between them freely.
             'myLevels' => LevelInterest::where('user_id', $user->id)->with('level.course')->latest()->get()->pluck('level')->filter()->sortBy('number')->values(),
             'categories' => $categories,

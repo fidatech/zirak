@@ -2,8 +2,11 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Models\CommunityMessage;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -27,6 +30,8 @@ class UsersTable
                 TextColumn::make('role')->badge(),
                 TextColumn::make('enrollments_count')->counts('enrollments')->label('Courses'),
                 TextColumn::make('created_at')->dateTime()->sortable(),
+                TextColumn::make('banned_at')->label('Safety')->placeholder('—')->badge()->color('danger')
+                    ->getStateUsing(fn ($record) => $record->isBanned() ? 'Banned' : ($record->isMuted() ? 'Muted' : ($record->strikes ? $record->strikes.' warnings' : null))),
             ])
             ->filters([SelectFilter::make('role')->options(['student' => 'Student', 'instructor' => 'Instructor', 'admin' => 'Admin'])])
             ->recordActions([
@@ -36,6 +41,27 @@ class UsersTable
                     ->requiresConfirmation()
                     ->action(fn ($record) => $record->forceFill(['email_verified_at' => now()])->save()),
                 EditAction::make(),
+                // Keeping the communities safe: a day of silence, or closing the account.
+                ActionGroup::make([
+                    Action::make('mute')->label('Mute for 24 hours')->icon('heroicon-m-speaker-x-mark')
+                        ->visible(fn ($record) => ! $record->isAdmin() && ! $record->isMuted())
+                        ->action(fn ($record) => $record->forceFill(['muted_until' => now()->addDay()])->save()),
+                    Action::make('unmute')->label('Unmute')->icon('heroicon-m-speaker-wave')
+                        ->visible(fn ($record) => $record->isMuted())
+                        ->action(fn ($record) => $record->forceFill(['muted_until' => null, 'strikes' => 0])->save()),
+                    Action::make('ban')->label('Ban account')->icon('heroicon-m-no-symbol')->color('danger')
+                        ->visible(fn ($record) => ! $record->isAdmin() && ! $record->isBanned())
+                        ->schema([TextInput::make('reason')->label('Reason (the person sees this)')->required()->maxLength(190)])
+                        ->requiresConfirmation()
+                        ->action(function ($record, array $data) {
+                            $record->forceFill(['banned_at' => now(), 'ban_reason' => $data['reason']])->save();
+                            CommunityMessage::where('user_id', $record->id)->whereNull('hidden_at')->update(['hidden_at' => now(), 'hidden_reason' => 'Writer was banned']);
+                        }),
+                    Action::make('unban')->label('Lift the ban')->icon('heroicon-m-arrow-uturn-left')
+                        ->visible(fn ($record) => $record->isBanned())
+                        ->requiresConfirmation()
+                        ->action(fn ($record) => $record->forceFill(['banned_at' => null, 'ban_reason' => null, 'strikes' => 0])->save()),
+                ])->tooltip('Safety'),
             ]);
     }
 }

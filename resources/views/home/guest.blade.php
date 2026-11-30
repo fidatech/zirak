@@ -186,6 +186,21 @@
         </div>
     </section>
 
+    {{-- ================= STUDENT STORIES (only approved ones; hidden until there are some) ================= --}}
+    @if (($stories ?? collect())->isNotEmpty())
+        <section id="stories" class="border-t border-line bg-white">
+            <div class="wrap section-y">
+                <div class="mb-8 flex flex-wrap items-end justify-between gap-3">
+                    <h2 class="text-3xl font-black">{{ __('app.stories.home_title') }}</h2>
+                    <a href="{{ route('stories') }}" class="flex items-center gap-1.5 font-bold text-brand-700 hover:underline">{{ __('app.stories.see_all') }}<x-svg-icon name="forward" :size="16" /></a>
+                </div>
+                <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($stories as $story)<x-story-card :story="$story" />@endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- ================= WHY ZIRAK ================= --}}
     <section id="why" class="border-t border-line bg-white">
         <div class="wrap section-y">

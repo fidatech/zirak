@@ -22,3 +22,6 @@ Schedule::command('zirak:plan-pool')->monthlyOn(1, '02:00')->timezone('Asia/Kabu
 
 // Tell people on a level's waiting list once its classes are published.
 Schedule::command('zirak:level-notify')->hourly()->withoutOverlapping();
+
+// On the 1st: name last month's three outstanding students.
+Schedule::command('zirak:monthly-awards')->monthlyOn(1, '06:00');

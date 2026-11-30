@@ -1,4 +1,8 @@
 {
+  "_browser-sPTgz3nq.js": {
+    "file": "assets/browser-sPTgz3nq.js",
+    "name": "browser"
+  },
   "node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2": {
     "file": "assets/vazirmatn-arabic-wght-normal-Cafbb7Zc.woff2",
     "src": "node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2"
@@ -92,7 +96,7 @@
     "src": "node_modules/@fontsource/noto-sans-arabic/files/noto-sans-arabic-symbols-700-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-Bv80cFc5.css",
+    "file": "assets/app-pt04AZ_o.css",
     "name": "app",
     "names": [
       "app.css"
@@ -126,7 +130,7 @@
     ]
   },
   "resources/css/filament/zirak/theme.css": {
-    "file": "assets/theme-NjeMEcKh.css",
+    "file": "assets/theme-CZByFa4B.css",
     "name": "theme",
     "names": [
       "theme.css"
@@ -154,10 +158,22 @@
     "src": "resources/js/app.js",
     "isEntry": true
   },
+  "resources/js/story-upload.js": {
+    "file": "assets/story-upload-CcOZ_M42.js",
+    "name": "story-upload",
+    "src": "resources/js/story-upload.js",
+    "isEntry": true,
+    "imports": [
+      "_browser-sPTgz3nq.js"
+    ]
+  },
   "resources/js/video-upload.js": {
-    "file": "assets/video-upload-BsuEbINJ.js",
+    "file": "assets/video-upload-BZk0Nv3z.js",
     "name": "video-upload",
     "src": "resources/js/video-upload.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_browser-sPTgz3nq.js"
+    ]
   }
 }

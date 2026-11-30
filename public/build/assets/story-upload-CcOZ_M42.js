@@ -1,0 +1,1 @@
+import{t as e}from"./browser-sPTgz3nq.js";window.zirakStoryUpload=(t,n,r)=>{let i=new e(t,{endpoint:n.endpoint,headers:n.headers,metadata:{filetype:t.type,title:n.title},chunkSize:5242880,retryDelays:[0,3e3,5e3,1e4,2e4,6e4,6e4],onProgress:(e,t)=>r.progress(Math.round(e/t*100)),onSuccess:()=>r.done(n.headers.VideoId),onError:()=>r.failed()});return i.start(),i};
