@@ -42,7 +42,7 @@ class PaymentTest extends TestCase
         $this->post(route('payments.fake.pay', $order->number))->assertRedirect();
         $this->assertTrue($order->fresh()->isPaid());
         $this->assertTrue($this->user->isEnrolledIn($this->course));
-        $this->get(route('payments.return', ['order' => $order->number, 'result' => 'success']))->assertOk()->assertSee(__('app.pay.success'));
+        $this->get(route('payments.return', ['order' => $order->number, 'result' => 'success']))->assertOk()->assertSee(__('app.pay.success_title'));
     }
 
     public function test_coupon_discounts_and_full_scholarship_skips_gateway(): void

@@ -31,6 +31,7 @@
             <a href="{{ route('certificates.verify') }}" class="hover:text-white">{{ __('app.nav.verify') }}</a>
             <a href="{{ route('impact') }}" class="hover:text-white">{{ __('app.impact.title') }}</a>
             <a href="{{ route('stories') }}" class="hover:text-white">{{ __('app.stories.title') }}</a>
+            @if (\App\Support\Awards::has('page'))<a href="{{ route('awards') }}" class="hover:text-white">{{ __('app.awards.title') }}</a>@endif
         </div>
         <div class="flex flex-col gap-3">
             <div class="font-bold text-white">{{ __('app.home2.foot_zirak') }}</div>

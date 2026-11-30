@@ -49,6 +49,11 @@
                         </div>
                     </div>
                 </div>
+                <div class="rounded-2xl border border-line bg-white p-5">
+                    <div class="flex items-center gap-2 font-black"><x-svg-icon name="chat" :size="18" class="text-brand-600" />{{ __('app.learn.community_card_title') }}</div>
+                    <p class="mt-1.5 text-sm leading-6 text-slate-600">{{ __('app.learn.community_card_text') }}</p>
+                    <a href="{{ route('community.show', $course) }}" class="btn-outline mt-3 block rounded-xl px-4 py-2.5 text-center text-sm font-extrabold">{{ __('app.learn.community_open') }}</a>
+                </div>
                 <x-tutor-panel :course="$course" />
             @else
                 <div id="buy" class="shadow-soft scroll-mt-24 overflow-hidden rounded-3xl bg-white ring-1 ring-slate-100">
@@ -105,6 +110,15 @@
         {{-- ================= Main column ================= --}}
         <div class="flex min-w-0 flex-1 flex-col gap-6">
             @if ($enrolled)
+                @if ($course->welcome_note && $state['percent'] < 100)
+                    <section class="rounded-2xl border border-brand-100 bg-brand-50 p-5">
+                        <div class="flex items-center gap-3">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"><x-svg-icon name="user" :size="22" /></span>
+                            <div><div class="text-sm font-bold text-brand-700">{{ __('app.learn.welcome_from') }}</div>@if ($teacherName)<div class="font-black">{{ $teacherName }}</div>@endif</div>
+                        </div>
+                        <div @content($course) class="mt-3 whitespace-pre-line leading-8 text-slate-800">{{ $course->welcome_note }}</div>
+                    </section>
+                @endif
                 <h2 class="text-xl font-black">{{ __('app.course.chapters') }}</h2>
                 @foreach ($course->chapters as $i => $chapter)
                     @php($s = $state['chapters'][$chapter->id])

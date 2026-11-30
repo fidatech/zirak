@@ -47,6 +47,8 @@ return [
         'language' => 'Language',
         'level' => 'Level',
         'subtitle' => 'Subtitle',
+        'welcome_note' => 'Welcome message to new students',
+        'welcome_note_help' => 'A few friendly lines in your own voice. A student sees it when they first open the class: who you are, what they will be able to do at the end, and what to do first.',
         'outcomes' => 'What students will learn',
         'outcomes_hint' => 'Add an outcome and press Enter',
         'description' => 'Description',

@@ -91,6 +91,9 @@ class Badges
             ->having('lessons', '>=', 5)->orderByDesc('lessons')->orderBy('user_id')->take(3)->pluck('user_id')->all();
         foreach ($winners as $i => $id) {
             DB::table('user_badges')->insertOrIgnore(['user_id' => $id, 'badge' => $key, 'rank' => $i + 1, 'created_at' => now(), 'updated_at' => now()]);
+            if ($user = User::find($id)) {
+                Awards::give($user, $month, $i + 1); // whatever the owner chose in Admin → Settings → Monthly awards
+            }
         }
 
         return $winners;

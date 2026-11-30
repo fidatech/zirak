@@ -68,7 +68,7 @@ class SubscriptionTest extends TestCase
         $this->assertNull($order->course_id);
         $this->assertTrue($order->isPaid());
         $this->assertTrue($this->user->hasActivePlan());
-        $this->get(route('payments.return', ['order' => $order->number]))->assertOk()->assertSee(__('app.pay.success'));
+        $this->get(route('payments.return', ['order' => $order->number]))->assertOk()->assertSee(__('app.pay.success_title'));
 
         // A subscriber starts a paid course without paying again; the full lesson opens.
         $this->assertFalse($this->user->isEnrolledIn($this->course));

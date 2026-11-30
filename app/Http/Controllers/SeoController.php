@@ -7,6 +7,7 @@ use App\Models\AiLevel;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\User;
+use App\Support\Awards;
 use App\Support\Faq;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\App;
 class SeoController extends Controller
 {
     /** Paths that are private or have nothing to index. */
-    private const PRIVATE = ['/admin', '/teach', '/login', '/register', '/email', '/forgot-password', '/reset-password', '/profile', '/report', '/certificates', '/payments', '/offline', '/become-a-teacher', '/join', '/partners/report', '/community', '/stories/new', '/dashboard', '/webhooks', '/video-uploads', '/livewire'];
+    private const PRIVATE = ['/admin', '/teach', '/login', '/register', '/email', '/forgot-password', '/reset-password', '/profile', '/report', '/certificates', '/payments', '/offline', '/become-a-teacher', '/join', '/partners/report', '/community', '/stories/new', '/dashboard', '/my-classes', '/subscription', '/awards/certificate', '/webhooks', '/video-uploads', '/livewire'];
 
     public function sitemap(): Response
     {
@@ -35,6 +36,9 @@ class SeoController extends Controller
         $urls[] = [route('certificates.verify'), null, 'yearly', '0.3'];
         $urls[] = [route('impact'), null, 'weekly', '0.6'];
         $urls[] = [route('stories'), null, 'weekly', '0.6'];
+        if (Awards::has('page')) {
+            $urls[] = [route('awards'), null, 'monthly', '0.5'];
+        }
         $urls[] = [route('partners'), null, 'monthly', '0.6'];
         foreach (Category::active()->whereHas('courses', fn ($q) => $q->published())->get() as $category) {
             $urls[] = [route('catalog.category', $category), $category->updated_at, 'weekly', '0.6'];

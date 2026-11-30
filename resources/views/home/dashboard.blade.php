@@ -36,11 +36,46 @@
 
         <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div class="flex min-w-0 flex-col gap-5">
-                {{-- Welcome banner --}}
-                <section class="relative overflow-hidden rounded-2xl border border-brand-100 bg-brand-50 p-5">
-                    <div class="relative z-10 max-w-[75%]">
-                        <h1 class="text-xl font-black sm:text-2xl">{{ __('app.dash.welcome', ['name' => $user->displayName()]) }}</h1>
-                        <p class="mt-1 text-sm text-slate-600 sm:text-base">{{ __('app.dash.welcome_text') }}</p>
+                {{-- Today: where to continue, and three small steps --}}
+                <section class="rounded-2xl border border-line bg-white p-5 sm:p-6">
+                    <h1 class="text-xl font-black sm:text-2xl">{{ __('app.dash.welcome', ['name' => $user->displayName()]) }}</h1>
+                    @if ($next)
+                        @php($step = $next['state']['next'])
+                        @php([$soft] = $next['course']->category->palette())
+                        <div class="mt-4 flex flex-col gap-4 rounded-2xl bg-brand-50 p-4 sm:flex-row sm:items-center">
+                            <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-white"><x-subject-art :category="$next['course']->category" :size="40" /></span>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-sm font-bold text-brand-700">{{ __('app.learn.resume') }}</div>
+                                <div class="text-lg font-black leading-snug"><bdi>{{ $next['course']->title }}</bdi></div>
+                                <div class="text-sm text-slate-700">{{ __('app.learn.next', ['step' => __('app.chapter.'.$step['tab'])]) }}{{ sep() }}<bdi>{{ $step['chapter']->title }}</bdi></div>
+                                <div class="mt-2 flex items-center gap-2"><x-progress :value="$next['state']['percent']" class="max-w-xs" track="#fff" /><span class="text-xs font-bold text-slate-600">{{ pct($next['state']['percent']) }}</span></div>
+                            </div>
+                            <a href="{{ route('chapters.show', [$next['course'], $step['chapter'], $step['tab']]) }}" class="btn-primary flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-extrabold"><x-svg-icon name="play" :size="16" />{{ __('app.course.continue') }}</a>
+                        </div>
+                    @elseif ($myCourses->isEmpty())
+                        <div class="mt-4 rounded-2xl bg-brand-50 p-5">
+                            <h2 class="text-lg font-black">{{ __('app.learn.empty_title') }}</h2>
+                            <p class="mt-1 max-w-xl leading-7 text-slate-700">{{ __('app.learn.empty_text') }}</p>
+                            <div class="mt-4 flex flex-wrap gap-3">
+                                <a href="{{ route('levels') }}" class="btn-primary rounded-xl px-5 py-2.5 font-extrabold">{{ __('app.learn.see_levels') }}</a>
+                                <a href="{{ route('catalog') }}" class="btn-outline rounded-xl px-5 py-2.5 font-extrabold">{{ __('app.learn.browse') }}</a>
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="mt-5">
+                        <h2 class="font-black">{{ __('app.learn.today_title') }}</h2>
+                        <p class="text-sm text-slate-600">{{ __('app.learn.today_text') }}</p>
+                        <ol class="mt-3 grid gap-2 sm:grid-cols-3">
+                            @foreach ($todo as [$key, $done, $url])
+                                <li>
+                                    <a href="{{ $url }}" @class(['flex h-full items-center gap-3 rounded-xl border px-3 py-3 text-sm font-bold', 'border-emerald-200 bg-emerald-50 text-emerald-900' => $done, 'border-line bg-white text-ink hover:border-brand-600' => ! $done])>
+                                        <span @class(['flex h-7 w-7 shrink-0 items-center justify-center rounded-full', 'bg-emerald-600 text-white' => $done, 'border-2 border-slate-300 text-slate-500' => ! $done])>@if ($done)<x-svg-icon name="check" :size="15" />@else{{ n($loop->iteration) }}@endif</span>
+                                        <span class="min-w-0">{{ __('app.learn.todo_'.$key) }}@if ($done)<span class="block text-xs font-semibold text-emerald-700">{{ __('app.learn.todo_done') }}</span>@endif</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ol>
                     </div>
                 </section>
 
@@ -79,35 +114,9 @@
                     </section>
                 @endif
 
-                {{-- Continue learning --}}
-                @if ($next)
-                    @php($step = $next['state']['next'])
-                    <x-panel :title="__('app.dash.continue')" icon="play">
-                        <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-                            @php([$soft] = $next['course']->category->palette())
-                            <div class="flex h-28 w-full shrink-0 items-center justify-center rounded-xl sm:w-44" style="background: {{ $soft }}">
-                                <x-subject-art :category="$next['course']->category" :size="64" />
-                            </div>
-                            <div class="flex min-w-0 flex-1 flex-col gap-1.5">
-                                <div class="text-lg font-black leading-snug"><bdi>{{ $next['course']->title }}</bdi></div>
-                                <div class="text-sm text-slate-600">{{ $step['chapter']->title }}</div>
-                                <div class="flex items-center gap-2 text-xs font-semibold text-brand-700"><x-svg-icon name="sparkle" :size="14" />{{ __('app.dash.step_label', ['step' => __('app.chapter.'.$step['tab'])]) }}</div>
-                                <div class="flex items-center gap-2"><x-progress :value="$next['state']['percent']" class="max-w-xs" /><span class="text-xs font-bold text-slate-500">{{ pct($next['state']['percent']) }}</span></div>
-                            </div>
-                            <a href="{{ route('chapters.show', [$next['course'], $step['chapter'], $step['tab']]) }}" class="btn-primary self-start rounded-xl px-5 py-2.5 text-center font-bold sm:self-center">{{ __('app.course.continue') }}</a>
-                        </div>
-                    </x-panel>
-                @elseif ($myCourses->isEmpty())
-                    <section class="bg-brand-gradient relative overflow-hidden rounded-2xl p-6 text-white shadow-soft">
-                        <h2 class="relative text-xl font-black">{{ __('app.dash.empty_title') }}</h2>
-                        <p class="relative mt-1 text-white/90">{{ __('app.dash.empty_text') }}</p>
-                        <a href="{{ route('catalog') }}" class="relative mt-4 inline-block rounded-xl bg-white px-5 py-2.5 font-bold text-ink">{{ __('app.dash.browse') }}</a>
-                    </section>
-                @endif
-
                 {{-- My courses --}}
                 @if ($myCourses->isNotEmpty())
-                    <x-panel :title="__('app.home.my_courses')" icon="book" :link="route('catalog')" :link-text="__('app.dash.browse')">
+                    <x-panel :title="__('app.learn.title')" icon="book" :link="route('classes')" :link-text="__('app.learn.all_classes')">
                         <div class="flex flex-col divide-y divide-slate-100">
                             @foreach ($myCourses as $row)
                                 @php([$soft] = $row['course']->category->palette())
@@ -145,6 +154,18 @@
 
             {{-- Right column --}}
             <div class="flex flex-col gap-5">
+                @if ($planEnabled)
+                    <section @class(['rounded-2xl border p-5', 'border-brand-600 bg-white' => $planEndsAt, 'border-line bg-white' => ! $planEndsAt])>
+                        <div class="flex items-center gap-3">
+                            <span @class(['flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', 'bg-brand-600 text-white' => $planEndsAt, 'bg-brand-50 text-brand-600' => ! $planEndsAt])><x-svg-icon name="sparkle" :size="20" /></span>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="font-black">{{ __('app.plan.name') }}</h2>
+                                <p class="text-sm leading-6 text-slate-600">{{ $planEndsAt ? __('app.plan.active_until', ['date' => n($planEndsAt->translatedFormat('j F Y'))]) : __('app.plan.profile_none') }}</p>
+                            </div>
+                        </div>
+                        <a href="{{ route('subscription') }}" @class(['mt-3 block rounded-xl px-4 py-2.5 text-center text-sm font-extrabold', 'btn-outline' => $planEndsAt, 'btn-primary' => ! $planEndsAt])>{{ $planEndsAt ? __('app.learn.manage') : __('app.plan.see_plan') }}</a>
+                    </section>
+                @endif
                 <x-panel :title="__('app.dash.progress_title')" icon="chart">
                     <div class="flex items-center gap-4">
                         <x-ring :value="$avg" />

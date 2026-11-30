@@ -2,17 +2,34 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CertificateType;
 use App\Models\Certificate;
+use App\Models\Enrollment;
+use App\Services\ProgressService;
+use App\Support\Awards;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class CertificateController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ProgressService $progress): View
     {
+        $user = $request->user();
+        $certificates = $user->certificates()->with('course.category')->latest('issued_at')->get();
+        $onPlan = $user->hasActivePlan();
+
+        // Classes that end in a certificate the learner has not earned yet, closest first.
+        $onTheWay = Enrollment::where('user_id', $user->id)->whereNotIn('course_id', $certificates->pluck('course_id'))->with('course.category')->get()
+            ->filter(fn (Enrollment $e) => $e->course && $e->course->certificate_type !== CertificateType::None && ($e->source !== 'subscription' || $onPlan))
+            ->map(fn (Enrollment $e) => ['course' => $e->course, 'state' => $progress->courseState($user, $e->course)])
+            ->sortByDesc(fn ($row) => $row['state']['percent'])->values();
+
         return view('certificates.index', [
-            'certificates' => $request->user()->certificates()->with('course')->latest('issued_at')->get(),
+            'certificates' => $certificates,
+            'onTheWay' => $onTheWay,
+            'awards' => Awards::has('certificate') ? Awards::of($user) : [],
+            'passMark' => $progress->passMark(),
         ]);
     }
 

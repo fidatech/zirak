@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AwardController;
 use App\Http\Controllers\BunnyWebhookController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CertificateController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\PlanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TeachController;
 use App\Http\Controllers\TelegramAuthController;
 use App\Http\Controllers\TelegramWebhookController;
@@ -36,6 +38,7 @@ Route::get('/courses/{course}', [CourseController::class, 'show'])->name('course
 Route::get('/verify/{code?}', [CertificateController::class, 'verify'])->name('certificates.verify');
 Route::get('/impact', ImpactController::class)->name('impact');
 Route::get('/stories', [TestimonialController::class, 'index'])->name('stories');
+Route::get('/awards', [AwardController::class, 'index'])->name('awards');
 Route::get('/partners', [PartnerController::class, 'show'])->name('partners');
 Route::post('/partners', [PartnerController::class, 'store'])->middleware('throttle:5,10')->name('partners.send');
 Route::get('/partners/report/{token}', [PartnerController::class, 'report'])->name('partners.report');
@@ -107,6 +110,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/tutor/{message}/escalate', [TutorController::class, 'escalate'])->name('tutor.escalate');
     Route::post('/tutor/{message}/rate', [TutorController::class, 'rate'])->name('tutor.rate');
 
+    Route::get('/my-classes', [StudentController::class, 'classes'])->name('classes');
+    Route::get('/subscription', [StudentController::class, 'subscription'])->name('subscription');
+    Route::get('/awards/certificate/{month}', [AwardController::class, 'certificate'])->where('month', '\d{4}-\d{2}')->name('awards.certificate');
     Route::get('/report', ReportController::class)->name('report');
     Route::get('/certificates', [CertificateController::class, 'index'])->name('certificates.index');
     Route::get('/certificates/{certificate}', [CertificateController::class, 'show'])->name('certificates.show');

@@ -5,8 +5,10 @@ namespace App\Filament\Pages;
 use App\Services\Settings as SettingsService;
 use App\Services\Telegram\TelegramClient;
 use App\Services\Tutor\AnthropicTutorClient;
+use App\Support\Awards;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -65,6 +67,7 @@ class Settings extends Page
             'teacher_share' => $s->get('teacher_share'),
             'default_locale' => $s->get('default_locale'),
             'community_blocked_words' => $s->get('community_blocked_words'),
+            'awards_options' => Awards::options(),
             'mail_mailer' => $s->get('mail_mailer'),
             'mail_from_address' => $s->get('mail_from_address'),
             'mail_from_name' => $s->get('mail_from_name'),
@@ -118,6 +121,21 @@ class Settings extends Page
                 ->schema([
                     Textarea::make('community_blocked_words')->label('Extra blocked words')->rows(4)
                         ->helperText('One word or phrase per line, in any language. These are added to the built-in list.'),
+                ]),
+            Section::make('Monthly awards')
+                ->description('On the 1st of each month the three students who completed the most lessons in the month before (at least five) become students of the month and get an award badge. Choose what else they receive: one, several or none.')
+                ->schema([
+                    CheckboxList::make('awards_options')->label('Each winner receives')->options([
+                        'plus' => 'A free period of Zirak Plus',
+                        'certificate' => 'A printable award certificate',
+                        'page' => 'Their name on the public "Students of the month" page',
+                        'email' => 'A congratulation email',
+                    ])->descriptions([
+                        'plus' => 'The same number of days as one paid period, added after any time they already have. Only when Zirak Plus is on.',
+                        'certificate' => 'Appears on the winner\'s Certificates page, ready to print or save as PDF.',
+                        'page' => 'zirak.af/awards shows each winner\'s public name only (never email or phone). With this off, the page is hidden.',
+                        'email' => 'Sent once, in the winner\'s own language.',
+                    ]),
                 ]),
             Section::make('Language')
                 ->description('The language a new visitor sees first. Anyone can switch language from the menu, and their choice is remembered.')
@@ -203,6 +221,8 @@ class Settings extends Page
     public function save(bool $notify = true): void
     {
         $data = $this->form->getState();
+        // Stored as one line of text; "none" keeps an empty choice from falling back to the default.
+        $data['awards_options'] = implode(',', (array) ($data['awards_options'] ?? [])) ?: 'none';
         $this->settings()->save($data, auth()->user());
         $this->mount();
 
