@@ -152,7 +152,7 @@
                         @endforeach
                     </aside>
                     <div class="shadow-soft rounded-2xl bg-white p-5 ring-1 ring-slate-100">
-                        <div class="text-2xl font-black">{{ $course->is_free ? __('app.free') : afn($course->price_afn) }}</div>
+                        <div class="text-2xl font-black">{{ $course->priceLabel() }}</div>
                         <p class="mt-1 text-sm text-slate-600">{{ __('app.preview.buy_text') }}</p>
                         <a href="{{ route('courses.show', $course) }}#buy" class="btn-primary mt-4 block rounded-xl py-3 text-center font-bold">{{ $course->is_free ? __('app.course.enroll_free') : __('app.preview.unlock', ['price' => afn($course->price_afn)]) }}</a>
                     </div>

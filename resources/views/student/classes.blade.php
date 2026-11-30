@@ -1,4 +1,4 @@
-@php($empty = $active->isEmpty() && $finished->isEmpty() && $locked->isEmpty() && $waiting->isEmpty())
+@php($empty = $active->isEmpty() && $finished->isEmpty() && $locked->isEmpty() && $waiting->isEmpty() && $needAccess->isEmpty())
 <x-layouts.app :title="__('app.learn.title')">
     <div class="wrap flex flex-col gap-6 py-6 lg:py-8">
         <header class="flex flex-wrap items-end justify-between gap-3">
@@ -34,12 +34,15 @@
                             <div class="flex items-start gap-3">
                                 <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl" style="background: {{ $soft }}"><x-subject-art :category="$row['course']->category" :size="36" /></span>
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="font-extrabold leading-snug"><a href="{{ route('courses.show', $row['course']) }}" class="hover:text-brand-700"><bdi>{{ $row['course']->title }}</bdi></a></h3>
+                                    <h3 class="font-extrabold leading-snug"><a href="{{ route('courses.continue', $row['course']) }}" class="hover:text-brand-700"><bdi>{{ $row['course']->title }}</bdi></a></h3>
                                     <span @class(['mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold', 'bg-brand-50 text-brand-700' => $row['with_plan'], 'bg-emerald-50 text-emerald-800' => ! $row['with_plan']])>{{ $row['with_plan'] ? __('app.learn.with_plus') : __('app.learn.kept') }}</span>
                                 </div>
                             </div>
                             <div>
                                 <div class="flex items-center gap-2"><x-progress :value="$row['state']['percent']" /><span class="shrink-0 text-sm font-bold text-slate-600">{{ pct($row['state']['percent']) }}</span></div>
+                                @unless ($step)
+                                    <p class="mt-2 text-sm font-semibold text-slate-700">{{ __('app.learn.no_lessons_title') }}</p>
+                                @endunless
                                 @if ($step)
                                     <p class="mt-2 text-sm text-slate-600">{{ __('app.learn.next', ['step' => __('app.chapter.'.$step['tab'])]) }}{{ sep() }}<bdi>{{ $step['chapter']->title }}</bdi></p>
                                 @endif
@@ -54,6 +57,21 @@
                         </article>
                     @endforeach
                 </div>
+            </section>
+        @endif
+
+        @if ($needAccess->isNotEmpty())
+            <section aria-labelledby="cl-need" class="flex flex-col gap-3">
+                <div><h2 id="cl-need" class="text-lg font-black">{{ __('app.learn.need_plus') }}</h2><p class="text-sm leading-6 text-slate-600">{{ __('app.learn.need_plus_text') }}</p></div>
+                <ul class="grid gap-3 sm:grid-cols-2">
+                    @foreach ($needAccess as $level)
+                        <li class="flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-white p-4">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-100 font-black text-accent-900">{{ n($level->number) }}</span>
+                            <span class="min-w-0 flex-1"><span class="block truncate font-extrabold">{{ $level->text('title') }}</span><span class="text-sm text-slate-600">{{ $level->priceLabel() }}</span></span>
+                            <a href="{{ route('courses.join', $level->course) }}" class="btn-primary shrink-0 rounded-lg px-4 py-2 text-sm font-extrabold">{{ __('app.levels.enroll_btn', ['n' => n($level->number)]) }}</a>
+                        </li>
+                    @endforeach
+                </ul>
             </section>
         @endif
 

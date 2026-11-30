@@ -36,8 +36,10 @@ class StudentController extends Controller
             'active' => $rows->filter(fn ($r) => ! $r['locked'] && ! $r['state']['complete'])->values(),
             'finished' => $rows->filter(fn ($r) => ! $r['locked'] && $r['state']['complete'])->values(),
             'locked' => $rows->filter(fn ($r) => $r['locked'])->values(),
-            'waiting' => LevelInterest::where('user_id', $user->id)->with('level.course')->get()->pluck('level')->filter()
-                ->reject(fn ($level) => $level->isOpen())->sortBy('number')->values(),
+            'waiting' => ($levels = LevelInterest::where('user_id', $user->id)->with('level.course')->get()->pluck('level')->filter()->sortBy('number')->values())
+                ->reject(fn ($level) => $level->isOpen())->values(),
+            // Levels they asked for whose class needs Zirak Plus (or a purchase) before they can enter.
+            'needAccess' => $levels->filter(fn ($level) => $level->isOpen() && ! $level->joinedBy($user) && ! $rows->contains(fn ($r) => $r['course']->id === $level->course_id))->values(),
             'planEnabled' => app(SubscriptionService::class)->enabled(),
         ]);
     }

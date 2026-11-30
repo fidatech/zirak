@@ -63,7 +63,7 @@ class AiLevel extends Model
     public function priceLabel(): ?string
     {
         if ($this->course && $this->course->status === CourseStatus::Published) {
-            return $this->course->is_free ? __('app.levels.free') : afn($this->course->price_afn);
+            return $this->course->is_free ? __('app.levels.free') : $this->course->priceLabel();
         }
 
         return match (true) {
@@ -98,6 +98,12 @@ class AiLevel extends Model
     public function url(): string
     {
         return route('levels.show', $this->number);
+    }
+
+    /** For someone already in the level: straight to the lesson where they stopped. */
+    public function continueUrl(): string
+    {
+        return $this->isOpen() ? route('courses.continue', $this->course) : $this->url();
     }
 
     /** Where "Start" goes: straight to the course when the level is open, otherwise the level's page. */

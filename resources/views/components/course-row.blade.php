@@ -37,7 +37,7 @@
             @if ($course->is_free)
                 <span class="text-base font-extrabold text-emerald-700 sm:text-lg">{{ __('app.free') }}</span>
             @else
-                <span class="text-base font-extrabold text-ink sm:text-lg">{{ afn($course->price_afn) }}</span>
+                <span class="text-base font-extrabold text-ink sm:text-lg">{{ $course->priceLabel() }}</span>
                 @if ($planOn)<span class="text-[11px] font-semibold text-brand-700">{{ __('app.catalog.in_plus') }}</span>@endif
             @endif
         </div>

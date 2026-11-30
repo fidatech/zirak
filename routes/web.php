@@ -101,6 +101,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/courses/{course}/enroll', [CourseController::class, 'enroll'])->middleware('throttle:30,10')->name('courses.enroll');
     Route::get('/courses/{course}/join', [CourseController::class, 'join'])->name('courses.join');
     Route::get('/courses/{course}/welcome', [CourseController::class, 'welcome'])->name('courses.welcome');
+    Route::get('/courses/{course}/continue', [CourseController::class, 'continue'])->name('courses.continue');
 
     Route::scopeBindings()->group(function () {
         Route::post('/courses/{course}/chapters/{chapter}/lessons/{lesson}/complete', [ChapterController::class, 'completeLesson'])->name('lessons.complete');

@@ -19,7 +19,8 @@ class LevelNotify extends Command
     public function handle(): int
     {
         $sent = 0;
-        foreach (AiLevel::active()->with('course')->get()->filter->isOpen() as $level) {
+        // "Open" for this email means there is something to study: a class with no lessons yet is not announced.
+        foreach (AiLevel::active()->with('course')->get()->filter(fn (AiLevel $l) => $l->isOpen() && $l->course->lessons()->exists()) as $level) {
             LevelInterest::where('ai_level_id', $level->id)->whereNull('notified_at')->with('user')->chunkById(100, function ($rows) use ($level, &$sent) {
                 foreach ($rows as $row) {
                     $row->update(['notified_at' => now()]); // first, so a failed send is never repeated forever

@@ -61,7 +61,7 @@
                         <x-subject-art :category="$course->category" :size="88" />
                     </div>
                     <div class="flex flex-col gap-4 p-5">
-                        <div class="text-3xl font-black">{{ $course->is_free ? __('app.free') : afn($course->price_afn) }}</div>
+                        <div class="text-3xl font-black">{{ $course->priceLabel() }}</div>
                         @if ($planExpired)
                             <div class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{{ __('app.plan.expired_note') }} <a href="{{ route('plans') }}" class="font-bold underline">{{ __('app.plan.renew') }}</a></div>
                         @endif
@@ -84,6 +84,7 @@
                                         <p class="text-center text-sm leading-6 text-slate-600">{{ __('app.sub.price_line', ['price' => afn(config('zirak.subscription.price_afn')), 'days' => n(config('zirak.subscription.days'))]) }}{{ sep() }}{{ __('app.join.plus_text', ['count' => n(\App\Models\Course::published()->count()), 'days' => n(config('zirak.subscription.days'))]) }}</p>
                                     </form>
                                 @endif
+                                @if ($course->soldAlone() || ! $planOffer)
                                 <form method="POST" action="{{ route('courses.purchase', $course) }}" @class(['flex flex-col gap-3', 'border-t border-slate-100 pt-4' => $planOffer])>
                                     @csrf
                                     <label class="text-sm text-slate-600">{{ __('app.course.coupon') }}
@@ -92,6 +93,7 @@
                                     @error('coupon')<div class="text-sm font-semibold text-red-700" role="alert">{{ $message }}</div>@enderror
                                     <button @class(['rounded-xl py-3.5 text-lg font-bold', 'btn-outline' => $planOffer, 'btn-primary' => ! $planOffer])>{{ $planOffer ? __('app.join.single_btn').sep().afn($course->price_afn) : __('app.course.buy') }}</button>
                                 </form>
+                                @endif
                             @endif
                         @else
                             <a href="{{ route('register', ['next' => '/courses/'.$course->getRouteKey()]) }}" class="btn-primary rounded-xl py-3.5 text-center text-lg font-bold">{{ __('app.course.login_to_buy') }}</a>
@@ -133,6 +135,14 @@
                         <div @content($course) class="mt-3 whitespace-pre-line leading-8 text-slate-800">{{ $course->welcome_note }}</div>
                     </section>
                 @endif
+                @if ($course->chapters->isEmpty())
+                    <section class="rounded-2xl border border-line bg-white p-6 text-center">
+                        <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><x-svg-icon name="play" :size="26" /></span>
+                        <h2 class="mt-4 text-xl font-black">{{ __('app.learn.no_lessons_title') }}</h2>
+                        <p class="mx-auto mt-2 max-w-lg leading-7 text-slate-600">{{ __('app.learn.no_lessons_text') }}</p>
+                        <a href="{{ route('community.show', $course) }}" class="btn-primary mt-5 inline-flex items-center gap-2 rounded-xl px-5 py-3 font-extrabold"><x-svg-icon name="chat" :size="18" />{{ __('app.learn.community_open') }}</a>
+                    </section>
+                @else
                 <h2 class="text-xl font-black">{{ __('app.course.chapters') }}</h2>
                 @foreach ($course->chapters as $i => $chapter)
                     @php($s = $state['chapters'][$chapter->id])
@@ -173,6 +183,7 @@
                         <a href="{{ route('certificates.show', $certificate) }}" class="rounded-xl bg-amber-300 px-4 py-2 font-bold text-slate-900">{{ __('app.cert.title') }}</a>
                     @endif
                 </div>
+                @endif
             @else
                 @if ($course->outcomes)
                     <section class="rounded-2xl border border-slate-200 bg-white p-6">

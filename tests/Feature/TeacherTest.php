@@ -334,7 +334,8 @@ class TeacherTest extends TestCase
 
     public function test_public_teacher_page_never_shows_the_phone(): void
     {
-        $this->course($this->teacher, ['status' => CourseStatus::Published, 'title' => 'Published logo course']);
+        $published = $this->course($this->teacher, ['status' => CourseStatus::Published, 'title' => 'Published logo course']);
+        $published->chapters()->create(['title' => 'One', 'sort' => 0])->lessons()->create(['title' => 'First lesson', 'sort' => 0]); // listed once it has something to study
         $this->course($this->teacher, ['title' => 'Secret draft']);
         $this->teacher->update(['teacher_headline' => 'Designer', 'teacher_bio' => 'Ten years of design.']);
 
