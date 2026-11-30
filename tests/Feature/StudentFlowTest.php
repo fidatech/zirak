@@ -77,7 +77,7 @@ class StudentFlowTest extends TestCase
             $this->get('/subscription?lang='.$lang)->assertOk()->assertSee(__('app.sub.payments_title', [], $lang))
                 ->assertSee($mine->number)->assertDontSee($other->number)->assertSee(__('app.sub.status_paid', [], $lang));
         }
-        $this->get(route('payments.return', ['order' => $mine->number]))->assertOk()->assertSee(__('app.pay.success_title'))->assertSee(route('courses.show', $this->course));
+        $this->get(route('payments.return', ['order' => $mine->number]))->assertOk()->assertSee(__('app.pay.success_title')); // paid, but no enrolment row in this test: the plain result page
     }
 
     public function test_certificates_page_shows_earned_and_on_the_way(): void

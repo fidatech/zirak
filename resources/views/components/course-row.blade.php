@@ -8,6 +8,9 @@
 <article class="group relative flex gap-4 border-b border-line py-5 sm:gap-5">
     <div class="relative flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg sm:h-36 sm:w-60" style="background: {{ $soft }}">
         <x-subject-art :category="$course->category" :size="56" />
+        @if (in_array($course->id, auth()->user()?->openCourseIds() ?? [], true))
+            <span class="absolute bottom-2 start-2 flex items-center gap-1 rounded bg-brand-600 px-1.5 py-0.5 text-[11px] font-extrabold text-white"><x-svg-icon name="check" :size="12" />{{ __('app.join.enrolled_tag') }}</span>
+        @endif
         @if ($course->is_featured)
             <span class="absolute start-2 top-2 hidden rounded bg-accent-400 px-1.5 py-0.5 text-[11px] font-extrabold text-accent-900 sm:block">{{ __('app.courseui.pick') }}</span>
         @endif

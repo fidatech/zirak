@@ -162,6 +162,30 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference
         return $source !== null && ($source !== 'subscription' || $this->hasActivePlan());
     }
 
+    /** Ids of the classes this person can open right now (worked out once per request: cards and menus ask often). */
+    public function openCourseIds(): array
+    {
+        return $this->oncePerRequest('open-courses', fn () => $this->enrollments()
+            ->when(! $this->hasActivePlan(), fn ($q) => $q->where('source', '!=', 'subscription'))->pluck('course_id')->all());
+    }
+
+    /** Ids of the levels this person joined (waiting lists included). */
+    public function levelIds(): array
+    {
+        return $this->oncePerRequest('levels', fn () => LevelInterest::where('user_id', $this->id)->pluck('ai_level_id')->all());
+    }
+
+    private function oncePerRequest(string $key, \Closure $make): array
+    {
+        $bag = request()->attributes;
+        $key = "zirak.user.{$this->id}.{$key}";
+        if (! $bag->has($key)) {
+            $bag->set($key, $make());
+        }
+
+        return $bag->get($key);
+    }
+
     public function subscriptions(): HasMany
     {
         return $this->hasMany(Subscription::class);

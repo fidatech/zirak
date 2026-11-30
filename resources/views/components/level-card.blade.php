@@ -45,8 +45,15 @@
                 @if ($level->text('duration'))<span class="flex items-center gap-1.5"><x-svg-icon name="calendar" :size="15" />{{ $level->text('duration') }}</span>@endif
                 <span class="flex items-center gap-1.5"><x-svg-icon name="award" :size="15" />{{ __('app.levels.certificate') }}</span>
             </div>
-            {{-- Open level: straight to its course. Otherwise its own page, where people can join the waiting list. --}}
-            <a href="{{ $level->startUrl() }}" @class(['flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 font-extrabold', $level->isOpen() || $highlight ? 'btn-primary' : 'btn-outline'])>{{ $level->isOpen() ? __('app.levels.start_level', ['n' => n($level->number)]) : __('app.levels.view', ['n' => n($level->number)]) }}<x-svg-icon name="forward" :size="16" /></a>
+            {{-- In the level already: continue. Otherwise its own page, where one press enrols (or joins the list for a level that is not open yet). --}}
+            @php($joined = $level->joinedBy(auth()->user()))
+            @if ($joined && $level->isOpen())
+                <a href="{{ $level->startUrl() }}" class="btn-primary flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 font-extrabold"><x-svg-icon name="check" :size="16" />{{ __('app.join.continue_level', ['n' => n($level->number)]) }}</a>
+            @elseif ($joined)
+                <a href="{{ $level->url() }}" class="btn-outline flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 font-extrabold"><x-svg-icon name="check" :size="16" />{{ __('app.join.enrolled_tag') }}</a>
+            @else
+                <a href="{{ $level->url() }}" @class(['flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 font-extrabold', $level->isOpen() || $highlight ? 'btn-primary' : 'btn-outline'])>{{ $level->isOpen() ? __('app.levels.enroll_btn', ['n' => n($level->number)]) : __('app.levels.view', ['n' => n($level->number)]) }}</a>
+            @endif
         </div>
     </div>
 </article>

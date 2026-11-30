@@ -16,11 +16,17 @@ use Illuminate\View\View;
 class PaymentController extends Controller
 {
     /** Where HesabPay sends the student back. Never grants access by itself; the webhook does. */
-    public function return(Request $request): View
+    public function return(Request $request): View|RedirectResponse
     {
         $order = Order::where('number', $request->query('order'))->where('user_id', $request->user()->id)->with('course')->firstOrFail();
 
         $status = $order->isPaid() ? 'success' : ($request->query('result') === 'failure' ? 'failed' : 'pending');
+
+        // Paid for a class, or subscribed in order to join one: straight to that class's welcome.
+        $joined = $order->isSubscription() ? $order->joinCourse : $order->course;
+        if ($status === 'success' && $joined && $request->user()->isEnrolledIn($joined)) {
+            return redirect()->route('courses.welcome', $joined)->with('status', __('app.pay.success_title'));
+        }
 
         return view('payments.result', compact('order', 'status'));
     }
