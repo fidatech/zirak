@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Testimonials;
 
 use App\Filament\Resources\Testimonials\Pages\ListTestimonials;
 use App\Models\Testimonial;
+use App\Services\Telegram\TelegramNotifier;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -62,11 +63,17 @@ class TestimonialResource extends Resource
             ->recordActions([
                 Action::make('approve')->label('Approve')->icon('heroicon-m-check')->color('success')
                     ->visible(fn ($record) => $record->status !== 'approved')
-                    ->action(fn ($record) => $record->update(['status' => 'approved', 'reject_reason' => null, 'reviewed_at' => now()])),
+                    ->action(function ($record) {
+                        $record->update(['status' => 'approved', 'reject_reason' => null, 'reviewed_at' => now()]);
+                        app(TelegramNotifier::class)->story($record);
+                    }),
                 Action::make('reject')->label('Reject')->icon('heroicon-m-x-mark')->color('danger')
                     ->visible(fn ($record) => $record->status !== 'rejected')
                     ->schema([Textarea::make('reason')->label('Reason (the student sees this)')->required()->maxLength(190)->rows(3)])
-                    ->action(fn ($record, array $data) => $record->update(['status' => 'rejected', 'reject_reason' => $data['reason'], 'reviewed_at' => now()])),
+                    ->action(function ($record, array $data) {
+                        $record->update(['status' => 'rejected', 'reject_reason' => $data['reason'], 'reviewed_at' => now()]);
+                        app(TelegramNotifier::class)->story($record);
+                    }),
                 DeleteAction::make(),
             ]);
     }

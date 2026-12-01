@@ -6,6 +6,7 @@ use App\Models\Subscription;
 use App\Models\User;
 use App\Notifications\AwardWon;
 use App\Services\SubscriptionService;
+use App\Services\Telegram\TelegramNotifier;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -38,6 +39,8 @@ class Awards
             $start = $start ? Carbon::parse($start) : now();
             Subscription::create(['user_id' => $user->id, 'order_id' => null, 'starts_at' => $start, 'ends_at' => $start->copy()->addDays((int) config('zirak.subscription.days'))]);
         }
+
+        app(TelegramNotifier::class)->award($user, $month, $rank); // whatever else they receive
 
         if (self::has('email') && $user->email) {
             try {

@@ -214,7 +214,7 @@ class TelegramTest extends TestCase
     {
         $this->artisan('zirak:telegram-setup')->assertSuccessful();
         Http::assertSent(fn ($r) => str_contains($r->url(), '/setWebhook') && $r['secret_token'] === 'hook-secret' && str_ends_with($r['url'], '/webhooks/telegram'));
-        Http::assertSent(fn ($r) => str_contains($r->url(), '/setMyCommands') && $r['language_code'] === 'ps');
+        Http::assertSent(fn ($r) => str_contains($r->url(), '/setMyCommands') && ($r['language_code'] ?? null) === 'ps');
     }
 
     public function test_telegram_is_hidden_when_not_configured(): void
