@@ -94,11 +94,11 @@ class TelegramBotTest extends TestCase
     {
         $this->say('/start', from: 999);
         [$text, $buttons] = $this->last();
-        $this->assertStringContainsString(__('app.telegram.not_linked'), $text);
+        $this->assertStringContainsString(__('app.telegram.not_linked', [], 'en'), $text);
         $this->assertButton($buttons, 'url', route('login'));
 
         $this->say('/classes', from: 999);
-        $this->assertStringContainsString(__('app.telegram.not_linked'), $this->last()[0]);
+        $this->assertStringContainsString(__('app.telegram.not_linked', [], 'en'), $this->last()[0]);
 
         $this->press('m:level:1', from: 999);
         [$text, $buttons] = $this->last('editMessageText');
@@ -115,7 +115,7 @@ class TelegramBotTest extends TestCase
         $this->press('m:enroll:1');
         [$text, $buttons] = $this->last('editMessageText');
         $this->assertTrue($this->student->fresh()->isEnrolledIn($this->free));
-        $this->assertStringContainsString(__('app.telegram.enrolled_msg', ['title' => $this->free->title]), $text);
+        $this->assertStringContainsString(__('app.telegram.enrolled_msg', ['title' => $this->free->title], 'en'), $text);
         $this->assertButton($buttons, 'url', route('courses.continue', $this->free));
         Http::assertSentCount(2); // the callback answer and the redraw: no second "you are enrolled" message
 
@@ -123,7 +123,7 @@ class TelegramBotTest extends TestCase
         $this->press('m:enroll:2');
         [$text, $buttons] = $this->last('editMessageText');
         $this->assertFalse($this->student->fresh()->isEnrolledIn($this->paid));
-        $this->assertStringContainsString(__('app.join.level_needs', ['n' => 2]), $text);
+        $this->assertStringContainsString(__('app.join.level_needs', ['n' => 2], 'en'), $text);
         $this->assertButton($buttons, 'url', route('courses.join', $this->paid));
 
         // With Zirak Plus: one press.
@@ -144,7 +144,7 @@ class TelegramBotTest extends TestCase
         // A class they are not in cannot be opened by guessing its number.
         $other = Course::published()->whereNotIn('id', [$this->free->id, $this->paid->id])->firstOrFail();
         $this->press('m:class:'.$other->id);
-        $this->assertStringContainsString(__('app.telegram.not_enrolled'), $this->last('editMessageText')[0]);
+        $this->assertStringContainsString(__('app.telegram.not_enrolled', [], 'en'), $this->last('editMessageText')[0]);
 
         $this->press('m:plus');
         $this->assertStringContainsString('9', $this->last('editMessageText')[0]);
@@ -169,7 +169,7 @@ class TelegramBotTest extends TestCase
     public function test_a_plain_message_is_a_question_for_the_tutor_about_the_students_class(): void
     {
         $this->say('What is a prompt?');
-        $this->assertStringContainsString(__('app.telegram.ask_no_class'), $this->last()[0]); // no class yet
+        $this->assertStringContainsString(__('app.telegram.ask_no_class', [], 'en'), $this->last()[0]); // no class yet
 
         app(EnrollmentService::class)->enroll($this->student, $this->free, 'free');
         $this->press('m:ask:'.$this->free->id);
@@ -184,7 +184,7 @@ class TelegramBotTest extends TestCase
         // The daily allowance is the same one as on the website.
         config(['zirak.tutor.daily_limit' => 1]);
         $this->say('/ask And another one?');
-        $this->assertStringContainsString(__('app.tutor.limit', ['count' => 1]), $this->last()[0]);
+        $this->assertStringContainsString(__('app.tutor.limit', ['count' => 1], 'en'), $this->last()[0]);
         $this->assertSame(1, TutorMessage::where('role', 'student')->count());
     }
 
@@ -192,7 +192,7 @@ class TelegramBotTest extends TestCase
     {
         // Enrolled on the website.
         app(EnrollmentService::class)->join($this->student, $this->free);
-        $this->assertStringContainsString(__('app.telegram.n_enrolled', ['title' => $this->free->title]), $this->last()[0]);
+        $this->assertStringContainsString(__('app.telegram.n_enrolled', ['title' => $this->free->title], 'en'), $this->last()[0]);
 
         // Paid for Zirak Plus in order to join a class: one message, not two.
         Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
@@ -240,7 +240,7 @@ class TelegramBotTest extends TestCase
     {
         $this->artisan('zirak:telegram-setup', ['--commands-only' => true])->assertSuccessful();
         Http::assertNotSent(fn (Request $r) => str_ends_with($r->url(), '/setWebhook'));
-        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/setMyCommands') && $r['language_code'] === 'ps'
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/setMyCommands') && ($r['language_code'] ?? null) === 'ps'
             && array_column($r['commands'], 'command') === TelegramBot::COMMANDS);
     }
 }
