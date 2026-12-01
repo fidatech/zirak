@@ -7,6 +7,7 @@ use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\User;
+use App\Services\Telegram\TelegramNotifier;
 
 class CertificateIssuer
 {
@@ -31,7 +32,7 @@ class CertificateIssuer
         Enrollment::where('user_id', $user->id)->where('course_id', $course->id)
             ->whereNull('completed_at')->update(['completed_at' => now()]);
 
-        return Certificate::create([
+        $certificate = Certificate::create([
             'code' => $this->newCode(),
             'user_id' => $user->id,
             'course_id' => $course->id,
@@ -40,6 +41,9 @@ class CertificateIssuer
             'score' => $state['average_score'],
             'issued_at' => now(),
         ]);
+        app(TelegramNotifier::class)->certificate($certificate);
+
+        return $certificate;
     }
 
     public function newCode(): string

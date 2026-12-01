@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\Telegram\TelegramNotifier;
 use Illuminate\Support\Facades\DB;
 
 class EnrollmentService
@@ -17,6 +18,10 @@ class EnrollmentService
             ['user_id' => $user->id, 'course_id' => $course->id],
             ['source' => $source, 'order_id' => $order?->id],
         );
+
+        if ($enrollment->wasRecentlyCreated) {
+            app(TelegramNotifier::class)->enrolled($user, $course); // only people who connected Telegram
+        }
 
         // Opened with Zirak Plus, then bought (or given): now it is theirs to keep, progress included.
         if ($enrollment->source === 'subscription' && $source !== 'subscription') {
@@ -73,11 +78,11 @@ class EnrollmentService
             $order->save();
 
             $order->coupon?->increment('used_count');
-            if ($order->isSubscription()) {
-                app(SubscriptionService::class)->activate($order);
-            } else {
-                $this->enroll($order->user, $order->course, 'order', $order);
-            }
+            // One Telegram message for the payment, instead of a second one for the enrolment it causes.
+            TelegramNotifier::quietly(fn () => $order->isSubscription()
+                ? app(SubscriptionService::class)->activate($order)
+                : $this->enroll($order->user, $order->course, 'order', $order));
+            app(TelegramNotifier::class)->paid($order);
 
             return $order;
         });

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\AiLevel;
 use App\Models\LevelInterest;
 use App\Notifications\LevelOpened;
+use App\Services\Telegram\TelegramNotifier;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\App;
 use Throwable;
@@ -24,6 +25,9 @@ class LevelNotify extends Command
             LevelInterest::where('ai_level_id', $level->id)->whereNull('notified_at')->with('user')->chunkById(100, function ($rows) use ($level, &$sent) {
                 foreach ($rows as $row) {
                     $row->update(['notified_at' => now()]); // first, so a failed send is never repeated forever
+                    if ($row->user) {
+                        app(TelegramNotifier::class)->levelOpened($row->user, $level);
+                    }
                     if (! $row->user?->email) {
                         continue;
                     }
