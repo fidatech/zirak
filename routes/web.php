@@ -58,6 +58,8 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::get('/plans', [PlanController::class, 'show'])->name('plans');
+// Subscribing is a button press (POST). Someone who opens this address directly is shown their subscription page.
+Route::get('/plans/subscribe', fn () => redirect()->route(auth()->check() ? 'subscription' : 'plans'));
 Route::get('/levels', LevelController::class)->name('levels');
 Route::get('/levels/{number}', [LevelController::class, 'show'])->whereNumber('number')->name('levels.show');
 Route::get('/levels/{number}/join', [LevelController::class, 'join'])->whereNumber('number')->name('levels.join');

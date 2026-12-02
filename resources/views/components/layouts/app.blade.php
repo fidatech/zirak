@@ -138,6 +138,11 @@
     <div x-data="connection" x-show="! online" x-cloak role="status" class="flex items-center gap-2 bg-slate-800 px-4 py-2 text-sm text-white">
         <x-svg-icon name="cloud-off" :size="16" />{{ __('app.offline.bar') }}
     </div>
+    @if (session('error'))
+        <div class="wrap pt-4">
+            <div class="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 font-semibold text-red-900" role="alert">{{ session('error') }}</div>
+        </div>
+    @endif
     @if (session('status'))
         <div class="wrap no-print mt-4">
             <div class="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-green-900" role="status">{{ session('status') }}</div>

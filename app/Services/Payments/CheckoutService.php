@@ -3,6 +3,7 @@
 namespace App\Services\Payments;
 
 use App\Enums\OrderStatus;
+use App\Exceptions\PaymentUnavailable;
 use App\Models\Coupon;
 use App\Models\Course;
 use App\Models\Order;
@@ -19,10 +20,29 @@ class CheckoutService
         $driver = config('services.hesabpay.driver');
 
         if ($driver === 'fake' && app()->environment('production')) {
-            throw new \RuntimeException('The fake payment gateway cannot run in production.');
+            throw new PaymentUnavailable('Payments are still in demo mode. Choose "sandbox" or "live".');
+        }
+        if ($driver !== 'fake' && blank(config('services.hesabpay.api_key'))) {
+            throw new PaymentUnavailable('The HesabPay API key is missing.');
         }
 
         return $driver === 'fake' ? app(FakeGateway::class) : app(HesabPayGateway::class);
+    }
+
+    /**
+     * Ask the gateway for the page where the learner pays. If it cannot give one (wrong key, HesabPay down,
+     * no answer), the order is closed as failed and the learner gets a plain message instead of an error page.
+     */
+    public function open(Order $order): string
+    {
+        try {
+            return $this->gateway()->createCheckout($order);
+        } catch (PaymentUnavailable $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            $order->forceFill(['status' => OrderStatus::Failed, 'failure_reason' => mb_substr($e->getMessage(), 0, 190)])->save();
+            throw new PaymentUnavailable('HesabPay did not accept the request: '.mb_substr($e->getMessage(), 0, 300), previous: $e);
+        }
     }
 
     /**
@@ -69,6 +89,6 @@ class CheckoutService
             return route('courses.show', $course);
         }
 
-        return $gateway->createCheckout($order);
+        return $this->open($order);
     }
 }
