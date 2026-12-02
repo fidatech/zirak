@@ -40,7 +40,7 @@ class SubscriptionService
             'total' => $price,
         ]);
 
-        return $gateway->createCheckout($order);
+        return $this->checkout->open($order);
     }
 
     /**

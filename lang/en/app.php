@@ -320,6 +320,7 @@ return [
     ],
 
     'pay' => [
+        'unavailable' => 'Online payment is not available right now. Nothing was charged. Please try again later.',
         'success_title' => 'Payment received',
         'success_course' => 'Your class is open. You can start now.',
         'success_plan' => 'Zirak Plus is active. Every class is open to you.',
